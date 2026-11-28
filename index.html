@@ -119,6 +119,10 @@
       .editor-card>h2 { margin:0 0 20px; padding:0 72px 14px 0; border-bottom:3px solid var(--line); color:var(--ink); font-size:1.75rem; font-weight:700; letter-spacing:-.04em; }
       .switch-row { position:absolute; top:22px; right:25px; display:block; padding:0; border:0; background:transparent; }
       .switch-row>div { display:none; }
+      #notice-editor .store-button-setting { position:static; display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 18px; padding:13px 15px; border:1px solid #c5b98e; border-radius:8px; background:#f1ead8; }
+      #notice-editor .store-button-setting>div { display:block; }
+      #notice-editor .store-button-setting strong { display:block; color:var(--line); font-size:.82rem; }
+      #notice-editor .store-button-setting .help { margin-top:4px; }
       .switch { width:48px; height:28px; border:2px solid var(--line); background:#b7b2aa; }
       .switch::before { width:18px; height:18px; }
       .switch:checked { background:#76a947; }
@@ -260,7 +264,7 @@
           <h2>최근 공지</h2>
           <p class="desc">앱 로비에 표시됩니다. “상점으로”를 누르면 태블릿 상점으로 이동합니다.</p>
           <div class="switch-row"><div><strong>공지 표시</strong><div class="help">켜면 로그인한 앱에 실시간 반영됩니다.</div></div><input id="notice-active" class="switch" type="checkbox" aria-label="최근 공지 표시" /></div>
-          <div class="switch-row"><div><strong>상점으로 버튼</strong><div class="help">태블릿·휴대폰 공지에 표시합니다.</div></div><input id="notice-store-button" class="switch" type="checkbox" aria-label="공지 상점으로 버튼 표시" /></div>
+          <div class="switch-row store-button-setting"><div><strong>상점으로 버튼</strong><div class="help">태블릿·휴대폰 공지에 표시합니다.</div></div><input id="notice-store-button" class="switch" type="checkbox" aria-label="공지 상점으로 버튼 표시" /></div>
           <div class="languages" data-kind="notice"></div>
           <label for="notice-title">제목</label><input id="notice-title" maxlength="80" />
           <label for="notice-body">본문</label><textarea id="notice-body" maxlength="500"></textarea>
