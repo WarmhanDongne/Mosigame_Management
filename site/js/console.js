@@ -52,7 +52,6 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
         setText('environment-detail',`${current.shortLabel} · ${current.projectId}`);
         const firebaseLink=$('firebase-console-link');if(firebaseLink)firebaseLink.href=serviceLinks.firebase[activeEnvironmentKey];
         setText('login-environment-detail',`${current.shortLabel} · ${current.projectId}`);
-        setText('alert-description',`${current.label}에 최근 60일 안에 등록된 휴대폰으로 한 번 발송합니다.`);
         setText('alert-target-label',`${current.shortLabel} 등록 휴대폰 전체`);
         setText('alert-confirm-label',`${current.shortLabel} 등록 기기 전체에 즉시 발송되는 내용을 확인했습니다.`);
         setText('send-alert',`${current.shortLabel} 알림 발송`);

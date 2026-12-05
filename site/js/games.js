@@ -83,7 +83,7 @@ export function createGamesPanel(root, {save, confirm = message => window.confir
   render();
   return {
     reset(env, allowed) { generation++; environment = env; saving = false; phase = allowed ? 'loading' : 'locked'; draft = new GameDraft(); message.textContent = allowed ? '게임 목록을 불러오는 중입니다…' : '로그인 후 확인할 수 있습니다.'; render(); },
-    receive(rows) { phase = 'ready'; draft.receive([...rows].sort((a,b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id))); message.textContent = draft.conflicted ? '다른 운영자의 변경이 있습니다. 변경 취소 후 다시 설정하세요.' : rows.length ? '플레이 및 상점 진열 여부를 관리합니다. 게임 규칙과 가격은 변경하지 않습니다.' : '등록된 게임이 없습니다.'; render(); },
+    receive(rows) { phase = 'ready'; draft.receive([...rows].sort((a,b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id))); message.textContent = draft.conflicted ? '다른 운영자의 변경이 있습니다. 변경 취소 후 다시 설정하세요.' : rows.length ? '' : '등록된 게임이 없습니다.'; render(); },
     fail(error) { phase = 'error'; message.textContent = `게임 목록을 읽지 못했습니다: ${error.message ?? error}`; render(); },
     get dirty() { return draft.edits.size > 0; },
   };

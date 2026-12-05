@@ -43,7 +43,7 @@ export function createUsagePanel(root, {load}) {
   toolbar.append(env,label,refresh);
   const status=el('p','운영자 로그인 후 조회할 수 있습니다.','usage-message');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const dates=el('p',null,'usage-note'), body=el('div');
-  root.replaceChildren(title,el('p','평균 이용 시간은 세션당 시간입니다. 게임 집계는 진행 기기에서 관찰한 전체 게임 기준입니다.','usage-note'),toolbar,status,dates,body);
+  root.replaceChildren(title,toolbar,status,dates,body);
   function reset(nextEnvironment, allowed) {
     generation++;environment=nextEnvironment;authorized=allowed;loaded=false;
     env.textContent=environment==='production'?'모시겜 본 서버':'TEST 서버';
