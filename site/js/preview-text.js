@@ -66,7 +66,7 @@ export function fitBalancedText(text,{maxWidth,maxLines,fontSize,fontWeight=400,
   const units=unitsFor(text,locale);if(units.values.length<2)return {text,scale:1};
   for(let percent=100;percent>=85;percent--){
     const scale=percent/100;
-    const balanced=balancedForWidth(text,{maxWidth,maxLines,locale,style:{size:fontSize*scale,weight,family}});
+    const balanced=balancedForWidth(text,{maxWidth,maxLines,locale,style:{size:fontSize*scale,weight:fontWeight,family}});
     if(balanced)return {text:balanced,scale};
   }
   return {text,scale:.85};
