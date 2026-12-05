@@ -5,6 +5,9 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
         test:{label:'TEST 서버',shortLabel:'TEST',projectId:'ban-pick-simulator',config:{apiKey:'AIzaSyDDw0DN-3Hv5rpSccdjeygfh0XYLVD1txo',authDomain:'ban-pick-simulator.firebaseapp.com',projectId:'ban-pick-simulator',storageBucket:'ban-pick-simulator.firebasestorage.app',messagingSenderId:'127477049099',appId:'1:127477049099:web:c11a93f52655e4a0dd640e'}},
         production:{label:'모시겜 본 서버',shortLabel:'본 서버',projectId:'project0000-ec01e',config:{apiKey:'AIzaSyCFlcgnRCa-qS7_CjBvEgoAtiNO2USNoBA',authDomain:'project0000-ec01e.firebaseapp.com',projectId:'project0000-ec01e',storageBucket:'project0000-ec01e.firebasestorage.app',messagingSenderId:'93097008048',appId:'1:93097008048:web:0f1a8474555be068d49475'}},
       };
+      const serviceLinks = {
+        firebase:{test:'https://console.firebase.google.com/project/ban-pick-simulator/overview',production:'https://console.firebase.google.com/project/project0000-ec01e/overview'},
+      };
       const runtimes=Object.fromEntries(Object.entries(environments).map(([key,value])=>{const app=initializeApp(value.config,`operations-${key}`);const auth=getAuth(app);const db=getFirestore(app);const functions=getFunctions(app,'asia-northeast3');return [key,{app,auth,db,functions,callUpdate:httpsCallable(functions,'updatePlatformAnnouncement'),callSendAlert:httpsCallable(functions,'sendOperationsPushNotification'),callSaveGames:httpsCallable(functions,'updateOperationsGameVisibility')}];}));
       let activeEnvironmentKey=localStorage.getItem('mosigameOperationsEnvironment')==='production'?'production':'test';
       let runtime=runtimes[activeEnvironmentKey];
@@ -45,6 +48,7 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
         document.body.classList.toggle('is-production',isProduction());
         document.querySelectorAll('[data-environment]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.environment===activeEnvironmentKey)));
         $('environment-detail').textContent=`${current.shortLabel} · ${current.projectId}`;
+        $('firebase-console-link').href=serviceLinks.firebase[activeEnvironmentKey];
         $('login-environment-detail').textContent=`${current.shortLabel} · ${current.projectId}`;
         $('alert-description').textContent=`${current.label}에 최근 60일 안에 등록된 휴대폰으로 한 번 발송합니다.`;
         $('alert-target-label').textContent=`${current.shortLabel} 등록 휴대폰 전체`;

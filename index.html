@@ -23,7 +23,19 @@
           <div class="environment-picker"><div class="environment-options" role="group" aria-label="Firebase 서버 선택"><button class="environment-option" data-environment="test" type="button">테스트</button><button class="environment-option" data-environment="production" type="button">배포</button></div><small id="environment-detail">TEST · ban-pick-simulator</small></div>
 
         </div>
-            <nav id="campaign-list" class="campaign-list" aria-label="운영 항목 목록"></nav><div class="sidebar-account"><span id="account-email">운영자 로그인 필요</span><span class="admin-badge">operationsAdmin</span><button id="sign-out" class="campaign-sign-out hidden" type="button">로그아웃</button></div>
+            <nav id="campaign-list" class="campaign-list" aria-label="운영 항목 목록"></nav>
+            <div class="sidebar-bottom">
+              <nav class="external-links" aria-label="외부 운영 링크">
+                <a id="firebase-console-link" class="external-link" href="https://console.firebase.google.com/project/ban-pick-simulator/overview" target="_blank" rel="noopener noreferrer"><img src="./assets/firebase_28dp.png" alt="" /><span>Firebase</span></a>
+                <a class="external-link" href="https://play.google.com/console/" target="_blank" rel="noopener noreferrer"><img src="./assets/play-console-blue.png" alt="" /><span>Play Console</span></a>
+                <a class="external-link" href="https://appstoreconnect.apple.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/appstoreconnect.jpeg" alt="" /><span>App Store Connect</span></a>
+                <a class="external-link" href="https://github.com/WarmhanDongne/project00" target="_blank" rel="noopener noreferrer"><span class="link-glyph github-glyph" aria-hidden="true">GH</span><span>GitHub</span></a>
+                <a class="external-link" href="https://warmhandongne.github.io/Mosigame_Management/" target="_blank" rel="noopener noreferrer"><span class="link-glyph deploy-glyph" aria-hidden="true">↗</span><span>배포 사이트</span></a>
+                <a class="external-link" href="https://play.google.com/store/apps/details?id=com.warmhandongne.msg" target="_blank" rel="noopener noreferrer"><img src="./assets/google-play-store.webp" alt="" /><span>Google Play</span></a>
+                <a class="external-link" href="https://apps.apple.com/app/id6828464086" target="_blank" rel="noopener noreferrer"><img src="./assets/app-store-ios.webp" alt="" /><span>App Store</span></a>
+              </nav>
+              <div class="sidebar-account"><span id="account-email">운영자 로그인 필요</span><span class="admin-badge">operationsAdmin</span><button id="sign-out" class="campaign-sign-out hidden" type="button">로그아웃</button></div>
+            </div>
           </aside>
           <div class="editor-panel">
         <p id="status" class="console-status" role="status">로그인 후 공지와 점검 상태를 확인하고 설정할 수 있습니다.</p>
