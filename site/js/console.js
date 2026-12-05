@@ -135,7 +135,7 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
       const panelFromLocation = () => {const page=location.pathname.split('/').pop()||'index.html';return Object.entries(panelPages).find(([,file])=>file===page)?.[0]??preferredPanel();};
       function navigatePanel(kind,{push=true}={}) {
         if(!panelPages[kind])return;
-        selectedPanel=kind;manualPanelSelection=true;document.body.dataset.panel=kind;document.title=`Mosigame · ${panelTitles[kind]}`;
+        selectedPanel=kind;manualPanelSelection=true;document.body.dataset.panel=kind;document.title='MOSIGAME';
         if(push){const url=new URL(`./${panelPages[kind]}`,location.href);history.pushState({panel:kind},'',`${url.pathname}${url.search}${url.hash}`);}
         renderAll();
       }
