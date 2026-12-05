@@ -28,7 +28,7 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
       let dispatches = [];
       const pushKinds = ['gameStarted','yourTurn','gameFinished'];
       const pushStatus = {phase:'locked',data:null};
-      let selectedPanel = null; let manualPanelSelection = false;
+      let selectedPanel = null; let manualPanelSelection = false; let lastRenderedPanel = null;
       const $ = id => document.getElementById(id);
       const setText = (id,text) => {const node=$(id);if(node)node.textContent=text;};
       const status = text => setText('status',text);
@@ -106,7 +106,7 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
         const list = $('campaign-list');
         list.replaceChildren(...entries.map(entry => {
           const row = document.createElement('div'); row.className = `campaign-item ${entry.kind===selectedPanel?'is-selected':''}`;
-          const select = document.createElement('a'); select.className = 'campaign-select'; select.href = `./${entry.kind === 'usage' ? 'index' : entry.kind}.html`;
+          const select = document.createElement('a'); select.className = 'campaign-select'; select.dataset.panel = entry.kind; select.href = `./${entry.kind === 'usage' ? 'index' : entry.kind}.html`;
           select.innerHTML = `<i class="campaign-dot ${entry.active?'is-active':entry.pending?'is-pending':''}"></i><span><strong>${entry.title}</strong><small>${entry.detail??''}</small></span>`;
           select.setAttribute('aria-current',entry.kind===selectedPanel?'page':'false');
           if(entry.kind===selectedPanel)select.setAttribute('aria-current','page');
@@ -125,10 +125,29 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
       }
       function renderEditor() {
         if (!selectedPanel) selectedPanel = preferredPanel();
-        ['notice','maintenance','alert','usage','games','automatic','history'].forEach(kind => {const editor=$(`${kind}-editor`);if(editor)editor.hidden = kind !== selectedPanel;});
+        const panelChanged = lastRenderedPanel !== selectedPanel;
+        ['notice','maintenance','alert','usage','games','automatic','history'].forEach(kind => {const editor=$(`${kind}-editor`);if(!editor)return;editor.hidden = kind !== selectedPanel;if(panelChanged&&kind===selectedPanel){editor.classList.remove('panel-enter');void editor.offsetWidth;editor.classList.add('panel-enter');}});
+        lastRenderedPanel = selectedPanel;
         if(selectedPanel==='usage')usagePanel.ensureLoaded();
         renderCampaignList();
       }
+      const panelPages = {usage:'index.html',games:'games.html',notice:'notice.html',maintenance:'maintenance.html',alert:'alert.html',automatic:'automatic.html',history:'history.html'};
+      const panelTitles = {usage:'이용 현황',games:'게임',notice:'공지',maintenance:'서버 점검',alert:'알림',automatic:'자동 알림',history:'발송 기록'};
+      const panelFromLocation = () => {const page=location.pathname.split('/').pop()||'index.html';return Object.entries(panelPages).find(([,file])=>file===page)?.[0]??preferredPanel();};
+      function navigatePanel(kind,{push=true}={}) {
+        if(!panelPages[kind])return;
+        selectedPanel=kind;manualPanelSelection=true;document.body.dataset.panel=kind;document.title=`Mosigame · ${panelTitles[kind]}`;
+        if(push){const url=new URL(`./${panelPages[kind]}`,location.href);history.pushState({panel:kind},'',`${url.pathname}${url.search}${url.hash}`);}
+        renderAll();
+      }
+      document.addEventListener('click',event=>{
+        const link=event.target.closest('a.campaign-select');
+        if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+        const kind=link.dataset.panel;
+        if(!kind||new URL(link.href,location.href).origin!==location.origin)return;
+        event.preventDefault();navigatePanel(kind);
+      });
+      window.addEventListener('popstate',()=>navigatePanel(panelFromLocation(),{push:false}));
       function render(kind) {
         if(!state[kind])return;
         const fields=edit(kind), current=copy(kind);

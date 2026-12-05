@@ -37,6 +37,70 @@
           </aside>
           <div class="editor-panel">
             <p id="status" class="console-status" role="status">로그인 후 공지와 점검 상태를 확인하고 설정할 수 있습니다.</p>
+            <article id="games-editor" class="editor-card" hidden></article>
+            <article id="usage-editor" class="card editor-card" hidden></article>
+            <article id="notice-editor" class="card editor-card">
+
+          <h2>공지</h2><div class="content-panel form-layout"><div class="form-fields">
+          <p class="desc">앱 로비에 표시됩니다. “상점으로”를 누르면 태블릿 상점으로 이동합니다.</p>
+          <div class="switch-row"><div><strong>공지 표시</strong><div class="help">켜면 로그인한 앱에 실시간 반영됩니다.</div></div><input id="notice-active" class="switch" type="checkbox" aria-label="최근 공지 표시" /></div>
+          <div class="switch-row store-button-setting"><div><strong>상점으로 버튼</strong><div class="help">태블릿·휴대폰 공지에 표시합니다.</div></div><input id="notice-store-button" class="switch" type="checkbox" aria-label="공지 상점으로 버튼 표시" /></div>
+          <div class="languages" data-kind="notice"></div>
+          <label for="notice-title">제목</label><input id="notice-title" maxlength="80" />
+          <label for="notice-body">본문</label><textarea id="notice-body" maxlength="500"></textarea>
+          <div class="actions"><button class="primary save" data-kind="notice" type="button">최근 공지 저장</button></div>
+        </div><div class="device-previews" data-preview-kind="notice" aria-label="공지 화면 미리보기">
+            <div class="device-preview-heading"><div><b>SCREEN PREVIEW</b><span>입력 중인 내용이 두 화면에 바로 반영됩니다.</span></div></div>
+            <div class="device-preview-grid">
+              <section class="preview-device preview-tablet"><strong>태블릿 · 공용 화면</strong><div class="tablet-screen"><div class="tablet-lobby"><span>MOSIGAME</span><i></i><i></i><i></i></div><div class="preview-scrim"></div><div class="app-announcement"><div class="announcement-badge">⌁</div><span class="announcement-tag">NOTICE</span><h3 data-preview-title="notice"></h3><p data-preview-body="notice"></p><div class="announcement-actions" data-preview-actions="notice"><button data-preview-secondary="notice" type="button" tabindex="-1">닫기</button><button data-preview-primary="notice" type="button" tabindex="-1">상점으로</button></div></div></div></section>
+              <section class="preview-device preview-phone"><strong>휴대폰 · 개인 화면</strong><div class="phone-screen"><div class="phone-status"><span>9:41</span><span>●●●</span></div><div class="phone-game"><span>모시겜</span><i></i><i></i></div><div class="preview-scrim"></div><div class="app-announcement"><div class="announcement-badge">⌁</div><span class="announcement-tag">NOTICE</span><h3 data-preview-title="notice"></h3><p data-preview-body="notice"></p><div class="announcement-actions" data-preview-actions="notice"><button data-preview-secondary="notice" type="button" tabindex="-1">닫기</button><button data-preview-primary="notice" type="button" tabindex="-1">상점으로</button></div></div></div></section>
+            </div>
+          </div>
+          </div></article>
+            <article id="maintenance-editor" class="card editor-card" hidden>
+
+          <h2>서버 점검</h2><div class="content-panel form-layout"><div class="form-fields">
+          <p class="desc">점검 모달을 보여 주고, 서버에서 새 방 생성과 방 참가를 차단합니다.</p>
+          <div class="switch-row"><div><strong>점검 모드</strong><div class="help">켜기 전에 점검 시간을 반드시 입력하세요.</div></div><input id="maintenance-active" class="switch" type="checkbox" aria-label="서버 점검 표시" /></div>
+          <label for="maintenance-period">점검 시간</label><input id="maintenance-period" maxlength="120" placeholder="예: 11월 12일 02:00–03:00 (KST)" />
+          <div class="languages" data-kind="maintenance"></div>
+          <label for="maintenance-title">제목</label><input id="maintenance-title" maxlength="80" />
+          <label for="maintenance-body">본문</label><textarea id="maintenance-body" maxlength="500"></textarea>
+          <div class="actions"><button class="danger save" data-kind="maintenance" type="button">점검 설정 저장</button></div>
+        </div><div class="device-previews is-maintenance" data-preview-kind="maintenance" aria-label="점검 화면 미리보기">
+            <div class="device-preview-heading"><div><b>SCREEN PREVIEW</b><span>점검 내용과 시간을 실제 공지 모달 형태로 확인합니다.</span></div></div>
+            <div class="device-preview-grid">
+              <section class="preview-device preview-tablet"><strong>태블릿 · 공용 화면</strong><div class="tablet-screen"><div class="tablet-lobby"><span>MOSIGAME</span><i></i><i></i><i></i></div><div class="preview-scrim"></div><div class="app-announcement"><div class="announcement-badge">⌁</div><span class="announcement-tag">MAINTENANCE</span><h3 data-preview-title="maintenance"></h3><p data-preview-body="maintenance"></p><div class="announcement-period"><small data-preview-period-label="maintenance">점검 시간</small><strong data-preview-period="maintenance"></strong></div><div class="announcement-actions"><button data-preview-secondary="maintenance" type="button" tabindex="-1">나중에</button><button data-preview-primary="maintenance" type="button" tabindex="-1">닫기</button></div></div></div></section>
+              <section class="preview-device preview-phone"><strong>휴대폰 · 개인 화면</strong><div class="phone-screen"><div class="phone-status"><span>9:41</span><span>●●●</span></div><div class="phone-game"><span>모시겜</span><i></i><i></i></div><div class="preview-scrim"></div><div class="app-announcement"><div class="announcement-badge">⌁</div><span class="announcement-tag">MAINTENANCE</span><h3 data-preview-title="maintenance"></h3><p data-preview-body="maintenance"></p><div class="announcement-period"><small data-preview-period-label="maintenance">점검 시간</small><strong data-preview-period="maintenance"></strong></div><div class="announcement-actions"><button data-preview-secondary="maintenance" type="button" tabindex="-1">나중에</button><button data-preview-primary="maintenance" type="button" tabindex="-1">닫기</button></div></div></div></section>
+            </div>
+          </div>
+          </div></article>
+            <article id="alert-editor" class="card editor-card alert-editor" hidden>
+
+          <h2>알림</h2><div class="content-panel form-layout"><div class="form-fields">
+          <p id="alert-description" class="desc">선택한 Firebase에 최근 60일 안에 등록된 휴대폰으로 한 번 발송합니다.</p>
+          <div class="alert-target"><div><b>발송 대상</b><strong id="alert-target-label">TEST 등록 휴대폰 전체</strong></div><span>태블릿과 로그아웃한 기기는 제외하며, 잘못된 토큰은 발송 후 자동 정리합니다.</span></div>
+          <div class="languages" data-kind="alert"></div>
+          <label for="alert-title">제목</label><input id="alert-title" maxlength="80" />
+          <label for="alert-body">본문</label><textarea id="alert-body" maxlength="500"></textarea>
+          <label class="alert-confirm"><input id="alert-confirm" type="checkbox" /><span id="alert-confirm-label">TEST 등록 기기 전체에 즉시 발송되는 내용을 확인했습니다.</span></label>
+          <div class="actions"><button id="send-alert" class="danger" type="button">TEST 알림 발송</button></div>
+
+        </div><div class="device-previews" data-preview-kind="alert" aria-label="운영 알림 미리보기">
+            <div class="device-preview-heading"><div><b>PUSH PREVIEW</b><span>선택한 언어의 제목과 본문이 실제 OS 알림 형태로 표시됩니다.</span></div></div>
+            <div class="push-preview-grid">
+              <section class="push-device"><strong>ANDROID</strong><div class="os-notification"><span class="notification-icon">M</span><div class="notification-copy"><b data-alert-preview-title></b><p data-alert-preview-body></p></div><span class="notification-time">지금</span></div></section>
+              <section class="push-device"><strong>iPHONE</strong><div class="os-notification"><span class="notification-icon">M</span><div class="notification-copy"><b data-alert-preview-title></b><p data-alert-preview-body></p></div><span class="notification-time">지금</span></div></section>
+            </div>
+          </div>
+          </div></article>
+            <article id="automatic-editor" class="editor-card" hidden>          <section class="dispatch-history" aria-labelledby="automatic-push-title">
+            <h2 id="automatic-push-title">자동 알림</h2>
+            <p>게임 시작·내 차례·종료 자동 알림의 FCM 요청 결과입니다.</p>
+            <div class="alert-state" role="status" aria-live="polite"><b id="automatic-push-environment">TEST Firebase · 자동 푸시</b><strong id="alert-overview">로그인 후 확인</strong><span id="alert-help">운영자만 집계를 볼 수 있습니다.</span></div>
+            <div class="table-scroll"><table><thead><tr><th>알림</th><th>FCM 수락</th><th>요청 거절</th><th>마지막 요청</th></tr></thead><tbody><tr><th scope="row">게임 시작</th><td id="gameStarted-accepted">—</td><td id="gameStarted-rejected">—</td><td id="gameStarted-time">기록 없음</td></tr><tr><th scope="row">내 차례</th><td id="yourTurn-accepted">—</td><td id="yourTurn-rejected">—</td><td id="yourTurn-time">기록 없음</td></tr><tr><th scope="row">게임 종료</th><td id="gameFinished-accepted">—</td><td id="gameFinished-rejected">—</td><td id="gameFinished-time">기록 없음</td></tr></tbody></table></div>
+            <p class="help">누적 수치는 FCM API의 수락·거절과 요청 자체의 실패를 집계합니다. 실제 기기 표시나 사용자의 확인을 증명하지 않습니다. 토큰·사용자·방 정보는 이 집계에 저장하지 않습니다.</p>
+          </section></article>
             <article id="history-editor" class="editor-card" hidden>          <section class="dispatch-history" aria-labelledby="dispatch-history-title"><h2 id="dispatch-history-title">발송 기록</h2><div id="dispatch-list" class="dispatch-list"></div></section>
 </article>
           </div>
