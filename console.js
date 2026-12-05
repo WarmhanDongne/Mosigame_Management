@@ -29,10 +29,12 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
       const pushKinds = ['gameStarted','yourTurn','gameFinished'];
       const pushStatus = {phase:'locked',data:null};
       let selectedPanel = null; let manualPanelSelection = false;
-      const $ = id => document.getElementById(id); const status = text => $('status').textContent = text;
+      const $ = id => document.getElementById(id);
+      const setText = (id,text) => {const node=$(id);if(node)node.textContent=text;};
+      const status = text => setText('status',text);
       const environment = () => environments[activeEnvironmentKey];
-      const usagePanel = createUsagePanel($('usage-editor'),{load:loadUsage??(async()=>({status:'not_configured',warnings:['Analytics 연결 준비 중입니다. 서버 조회 기능을 연결하면 실제 이용 현황이 표시됩니다.']}))});
-      const gamesPanel = createGamesPanel($('games-editor'),{save:payload=>write('callSaveGames',payload)});
+      const usagePanel = $('usage-editor') ? createUsagePanel($('usage-editor'),{load:loadUsage??(async()=>({status:'not_configured',warnings:['Analytics 연결 준비 중입니다. 서버 조회 기능을 연결하면 실제 이용 현황이 표시됩니다.']}))}) : {reset(){},ensureLoaded(){}};
+      const gamesPanel = $('games-editor') ? createGamesPanel($('games-editor'),{save:payload=>write('callSaveGames',payload)}) : {reset(){},dirty:false};
       const isProduction = () => activeEnvironmentKey === 'production';
       const edit = kind => ({title:$(`${kind}-title`),body:$(`${kind}-body`),active:$(`${kind}-active`),period:$(`${kind}-period`),store:kind==='notice'?$('notice-store-button'):null});
       const copy = kind => state[kind].localized[selectedLocale[kind]];
@@ -47,14 +49,14 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
         const current=environment();
         document.body.classList.toggle('is-production',isProduction());
         document.querySelectorAll('[data-environment]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.environment===activeEnvironmentKey)));
-        $('environment-detail').textContent=`${current.shortLabel} · ${current.projectId}`;
-        $('firebase-console-link').href=serviceLinks.firebase[activeEnvironmentKey];
-        $('login-environment-detail').textContent=`${current.shortLabel} · ${current.projectId}`;
-        $('alert-description').textContent=`${current.label}에 최근 60일 안에 등록된 휴대폰으로 한 번 발송합니다.`;
-        $('alert-target-label').textContent=`${current.shortLabel} 등록 휴대폰 전체`;
-        $('alert-confirm-label').textContent=`${current.shortLabel} 등록 기기 전체에 즉시 발송되는 내용을 확인했습니다.`;
-        $('send-alert').textContent=`${current.shortLabel} 알림 발송`;
-        $('automatic-push-environment').textContent=`${current.shortLabel} Firebase · 자동 푸시`;
+        setText('environment-detail',`${current.shortLabel} · ${current.projectId}`);
+        const firebaseLink=$('firebase-console-link');if(firebaseLink)firebaseLink.href=serviceLinks.firebase[activeEnvironmentKey];
+        setText('login-environment-detail',`${current.shortLabel} · ${current.projectId}`);
+        setText('alert-description',`${current.label}에 최근 60일 안에 등록된 휴대폰으로 한 번 발송합니다.`);
+        setText('alert-target-label',`${current.shortLabel} 등록 휴대폰 전체`);
+        setText('alert-confirm-label',`${current.shortLabel} 등록 기기 전체에 즉시 발송되는 내용을 확인했습니다.`);
+        setText('send-alert',`${current.shortLabel} 알림 발송`);
+        setText('automatic-push-environment',`${current.shortLabel} Firebase · 자동 푸시`);
       }
       function renderDevicePreview(kind, current) {
         const labels = previewLabels[selectedLocale[kind]];
@@ -81,14 +83,14 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
       function renderPushStatus() {
         const phase = pushStatus.phase;
         const totals = phase === 'ready' ? `FCM 수락 ${pushTotal('accepted')}건 · 요청 거절 ${pushTotal('rejected')}건` : null;
-        $('alert-overview').textContent = totals ?? ({locked:'로그인 후 확인',loading:'집계 불러오는 중',empty:'발송 기록 없음',error:'집계 조회 실패'}[phase] ?? '집계 확인 중');
-        $('alert-help').textContent = phase === 'ready' ? '게임 이벤트의 FCM API 응답을 실시간으로 집계합니다.' : phase === 'error' ? `운영자 권한과 ${environment().shortLabel} Firestore 연결을 확인해 주세요.` : phase === 'empty' ? '첫 게임 푸시 요청 이후 집계가 표시됩니다.' : '운영자만 집계를 볼 수 있습니다.';
+        setText('alert-overview',totals ?? ({locked:'로그인 후 확인',loading:'집계 불러오는 중',empty:'발송 기록 없음',error:'집계 조회 실패'}[phase] ?? '집계 확인 중'));
+        setText('alert-help',phase === 'ready' ? '게임 이벤트의 FCM API 응답을 실시간으로 집계합니다.' : phase === 'error' ? `운영자 권한과 ${environment().shortLabel} Firestore 연결을 확인해 주세요.` : phase === 'empty' ? '첫 게임 푸시 요청 이후 집계가 표시됩니다.' : '운영자만 집계를 볼 수 있습니다.');
         for (const kind of pushKinds) {
           const current = pushStatus.data?.[kind];
-          $(`${kind}-accepted`).textContent = phase === 'ready' || phase === 'empty' ? String(pushCount(kind,'accepted')) : '—';
-          $(`${kind}-rejected`).textContent = phase === 'ready' || phase === 'empty' ? String(pushCount(kind,'rejected')) : '—';
+          setText(`${kind}-accepted`,phase === 'ready' || phase === 'empty' ? String(pushCount(kind,'accepted')) : '—');
+          setText(`${kind}-rejected`,phase === 'ready' || phase === 'empty' ? String(pushCount(kind,'rejected')) : '—');
           const date = typeof current?.lastAttemptAt?.toDate === 'function' ? current.lastAttemptAt.toDate() : null;
-          $(`${kind}-time`).textContent = date && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short'}).format(date) : '기록 없음';
+          setText(`${kind}-time`,date && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat('ko-KR',{dateStyle:'medium',timeStyle:'short'}).format(date) : '기록 없음');
         }
       }
       function renderCampaignList() {
@@ -104,10 +106,10 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
         const list = $('campaign-list');
         list.replaceChildren(...entries.map(entry => {
           const row = document.createElement('div'); row.className = `campaign-item ${entry.kind===selectedPanel?'is-selected':''}`;
-          const select = document.createElement('button'); select.type = 'button'; select.className = 'campaign-select';
+          const select = document.createElement('a'); select.className = 'campaign-select'; select.href = `./${entry.kind === 'usage' ? 'index' : entry.kind}.html`;
           select.innerHTML = `<i class="campaign-dot ${entry.active?'is-active':entry.pending?'is-pending':''}"></i><span><strong>${entry.title}</strong><small>${entry.detail??''}</small></span>`;
           select.setAttribute('aria-current',entry.kind===selectedPanel?'page':'false');
-          select.onclick = () => { selectedPanel = entry.kind; manualPanelSelection = true; renderEditor(); };
+          if(entry.kind===selectedPanel)select.setAttribute('aria-current','page');
           row.append(select);
           const control = document.createElement('div'); control.className = 'campaign-control';
           if (entry.toggle) {
@@ -123,24 +125,27 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
       }
       function renderEditor() {
         if (!selectedPanel) selectedPanel = preferredPanel();
-        ['notice','maintenance','alert','usage','games','automatic','history'].forEach(kind => $(`${kind}-editor`).hidden = kind !== selectedPanel);
+        ['notice','maintenance','alert','usage','games','automatic','history'].forEach(kind => {const editor=$(`${kind}-editor`);if(editor)editor.hidden = kind !== selectedPanel;});
         if(selectedPanel==='usage')usagePanel.ensureLoaded();
         renderCampaignList();
       }
       function render(kind) {
+        if(!state[kind])return;
         const fields=edit(kind), current=copy(kind);
+        if(!fields.title||!fields.body||!fields.active)return;
         fields.title.value=current.title; fields.body.value=current.body; fields.active.checked=state[kind].active;
         if(fields.store)fields.store.checked=state.notice.showStoreButton;
         if(fields.period) fields.period.value=state[kind].maintenancePeriod ?? '';
         const languageBox=document.querySelector(`.languages[data-kind="${kind}"]`);
-        languageBox.replaceChildren(...locales.map(([locale,label])=>{const button=document.createElement('button');button.className=`language ${locale===selectedLocale[kind]?'active':''}`;button.type='button';button.textContent=label;button.onclick=()=>{selectedLocale[kind]=locale;ensureCopy(kind,locale);render(kind)};return button;}));
+        if(languageBox)languageBox.replaceChildren(...locales.map(([locale,label])=>{const button=document.createElement('button');button.className=`language ${locale===selectedLocale[kind]?'active':''}`;button.type='button';button.textContent=label;button.onclick=()=>{selectedLocale[kind]=locale;ensureCopy(kind,locale);render(kind)};return button;}));
         renderDevicePreview(kind,current);
       }
       function renderAlert() {
         const current=state.alert.localized[selectedLocale.alert];
-        $('alert-title').value=current.title;$('alert-body').value=current.body;
+        const title=$('alert-title'),body=$('alert-body');
+        if(title)title.value=current.title;if(body)body.value=current.body;
         const languageBox=document.querySelector('.languages[data-kind="alert"]');
-        languageBox.replaceChildren(...locales.map(([locale,label])=>{const button=document.createElement('button');button.className=`language ${locale===selectedLocale.alert?'active':''}`;button.type='button';button.textContent=label;button.onclick=()=>{selectedLocale.alert=locale;ensureCopy('alert',locale);renderAlert()};return button;}));
+        if(languageBox)languageBox.replaceChildren(...locales.map(([locale,label])=>{const button=document.createElement('button');button.className=`language ${locale===selectedLocale.alert?'active':''}`;button.type='button';button.textContent=label;button.onclick=()=>{selectedLocale.alert=locale;ensureCopy('alert',locale);renderAlert()};return button;}));
         document.querySelectorAll('[data-alert-preview-title]').forEach(node=>node.textContent=current.title||previewLabels[selectedLocale.alert].emptyTitle);
         document.querySelectorAll('[data-alert-preview-body]').forEach(node=>node.textContent=current.body||previewLabels[selectedLocale.alert].emptyBody);
         renderDispatchHistory();
@@ -148,6 +153,7 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
       function formatDispatchTime(value){try{return value?.toDate?.().toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'})??'처리 중';}catch{return '시간 확인 불가';}}
       function renderDispatchHistory(){
         const list=$('dispatch-list');
+        if(!list)return;
         if(!dispatches.length){
           const empty=document.createElement('p');
           empty.className='dispatch-empty';
@@ -194,16 +200,16 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
       function renderAll(){ renderEnvironmentUi();render('notice');render('maintenance');renderAlert();renderPushStatus();renderEditor(); }
       function syncFromInputs(kind){const fields=edit(kind), current=copy(kind);current.title=fields.title.value;current.body=fields.body.value;state[kind].active=fields.active.checked;if(fields.period)state[kind].maintenancePeriod=fields.period.value;if(fields.store)state.notice.showStoreButton=fields.store.checked;render(kind);renderCampaignList();}
       document.querySelectorAll('#notice-title,#notice-body,#maintenance-period,#maintenance-title,#maintenance-body').forEach(field=>field.addEventListener('input',()=>{const kind=field.id.startsWith('maintenance')?'maintenance':'notice';syncFromInputs(kind)}));
-      function syncAlert(){const current=state.alert.localized[selectedLocale.alert];current.title=$('alert-title').value;current.body=$('alert-body').value;renderAlert();}
-      $('alert-title').addEventListener('input',syncAlert);$('alert-body').addEventListener('input',syncAlert);
+      function syncAlert(){const current=state.alert.localized[selectedLocale.alert];const title=$('alert-title'),body=$('alert-body');if(title)current.title=title.value;if(body)current.body=body.value;renderAlert();}
+      if($('alert-title'))$('alert-title').addEventListener('input',syncAlert);if($('alert-body'))$('alert-body').addEventListener('input',syncAlert);
       const updateError = kind => {const value=state[kind];for(const [locale] of locales){const c=value.localized[locale];if(!c?.title.trim()||!c?.body.trim())return `${locale} 제목과 본문을 모두 입력해 주세요.`;}if(kind==='maintenance'&&value.active&&!value.maintenancePeriod.trim())return '점검 모드를 켜려면 점검 시간을 입력해 주세요.';return null;};
       async function persist(kind,button=null,{fromToggle=false}={}){const ticket=authGeneration;const error=updateError(kind);if(error){status(error);return false;}if(isProduction()&&!window.confirm(`모시겜 본 서버의 ${kind==='notice'?'공지':'점검'} 설정을 지금 변경할까요? 실제 사용자 앱에 반영됩니다.`))return false;if(button)button.disabled=true;try{await write('callUpdate',{kind,active:state[kind].active,localized:state[kind].localized,maintenancePeriod:kind==='maintenance'?state[kind].maintenancePeriod.trim()||undefined:null,showStoreButton:kind==='notice'?state.notice.showStoreButton:false});if(ticket!==authGeneration)return false;status(fromToggle?`${environment().label}에서 ${kind==='notice'?'공지':'점검'}를 ${state[kind].active?'켰습니다':'껐습니다'}. 앱에 즉시 반영됩니다.`:`${environment().label}의 ${kind==='notice'?'최근 공지':'서버 점검'} 설정을 저장했습니다. 앱에 실시간 반영됩니다.`);return true;}catch(error){if(ticket!==authGeneration)return false;status(`저장하지 못했습니다: ${error.message ?? error}`);return false;}finally{if(button)button.disabled=false;}}
       async function updateActive(kind,nextActive){const ticket=authGeneration;const previousActive=state[kind].active;state[kind].active=nextActive;renderAll();const saved=await persist(kind,null,{fromToggle:true});if(!saved&&ticket===authGeneration){state[kind].active=previousActive;renderAll();}}
       document.querySelectorAll('#notice-active,#maintenance-active').forEach(field=>field.addEventListener('change',()=>{const kind=field.id.startsWith('maintenance')?'maintenance':'notice';updateActive(kind,field.checked);}));
-      $('notice-store-button').addEventListener('change',()=>{state.notice.showStoreButton=$('notice-store-button').checked;render('notice');});
+      if($('notice-store-button'))$('notice-store-button').addEventListener('change',()=>{state.notice.showStoreButton=$('notice-store-button').checked;render('notice');});
       document.querySelectorAll('.save').forEach(button=>button.addEventListener('click',async()=>{const kind=button.dataset.kind;syncFromInputs(kind);await persist(kind,button);}));
-      function alertError(){for(const [locale] of locales){const copy=state.alert.localized[locale];if(!copy?.title.trim()||!copy?.body.trim())return `${locale} 알림 제목과 본문을 모두 입력해 주세요.`;}if(!$('alert-confirm').checked)return `전체 ${environment().shortLabel} 기기 발송 확인란을 선택해 주세요.`;return null;}
-      $('send-alert').addEventListener('click',async()=>{
+      function alertError(){for(const [locale] of locales){const copy=state.alert.localized[locale];if(!copy?.title.trim()||!copy?.body.trim())return `${locale} 알림 제목과 본문을 모두 입력해 주세요.`;}const confirm=$('alert-confirm');if(confirm&&!confirm.checked)return `전체 ${environment().shortLabel} 기기 발송 확인란을 선택해 주세요.`;return null;}
+      if($('send-alert'))$('send-alert').addEventListener('click',async()=>{
         syncAlert();
         const error=alertError();
         if(error){status(error);return;}
@@ -215,7 +221,7 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
           const result=await write('callSendAlert',{commandId,localized:state.alert.localized});
           if(ticket!==authGeneration)return;const {success=0,total=0,failure=0}=result.data??{};
           status(total===0?`${environment().label} 발송 요청은 처리됐지만 등록된 휴대폰이 없습니다. 앱 기기 등록 함수와 최신 앱 설치 상태를 확인해 주세요.`:`${environment().label} 알림 발송 완료: ${success}/${total}대 성공, ${failure}대 실패`);
-          $('alert-confirm').checked=false;
+          if($('alert-confirm'))$('alert-confirm').checked=false;
         }catch(error){if(ticket!==authGeneration)return;status(`알림을 발송하지 못했습니다: ${error.message ?? error}`);}
         finally{button.disabled=false;button.textContent=`${environment().shortLabel} 알림 발송`;}
       });
@@ -256,7 +262,7 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
       async function handleAuthState(user,environmentKey){
         if(environmentKey!==activeEnvironmentKey)return;
         const ticket=++authGeneration;
-        setLocked(true); gamesPanel.reset(environmentKey,false);state=structuredClone(defaults);dispatches=[];$('alert-confirm').checked=false;renderAll();
+        setLocked(true); gamesPanel.reset(environmentKey,false);state=structuredClone(defaults);dispatches=[];if($('alert-confirm'))$('alert-confirm').checked=false;renderAll();
         clearTimeout(authCheckTimer);authCheckTimer=null;
         clearSubscriptions();usagePanel.reset(environmentKey,false);pushStatus.phase='locked';pushStatus.data=null;renderPushStatus();$('sign-out').classList.toggle('hidden',!user);
         if(!user){$('auth-dot').classList.remove('ok');$('auth-status').textContent='로그인 필요';setLocked(true);renderLoginState(redirectFailure?'error':'signedOut',{message:redirectFailure});status(redirectFailure??`${environment().label} 운영 정보를 보려면 로그인해 주세요.`);return;}
@@ -273,7 +279,7 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
           unsubs.push(onSnapshot(collection(activeRuntime.db,'games'),snapshot=>{if(isCurrent())gamesPanel.receive(snapshot.docs.map(item=>({...item.data(),id:item.id})));},error=>{if(isCurrent())gamesPanel.fail(error);}));
           for(const kind of ['notice','maintenance'])unsubs.push(onSnapshot(doc(activeRuntime.db,'platformAnnouncements',kind),snapshot=>{if(!isCurrent())return;if(snapshot.exists())state[kind]={...defaults[kind],...snapshot.data(),localized:{...defaults[kind].localized,...snapshot.data().localized}};if(!manualPanelSelection)selectedPanel=null;renderAll();status(`${environment().label}와 동기화되었습니다.`);},error=>{if(isCurrent())status(`공지 데이터를 읽지 못했습니다: ${error.message??error}`);}));
           unsubs.push(onSnapshot(doc(activeRuntime.db,'pushDeliveryStatus','current'),snapshot=>{if(!isCurrent())return;pushStatus.data=snapshot.exists()?snapshot.data():null;pushStatus.phase=snapshot.exists()?'ready':'empty';renderPushStatus();},error=>{if(!isCurrent())return;pushStatus.data=null;pushStatus.phase='error';renderPushStatus();status(`게임 알림 집계를 읽지 못했습니다: ${error.message??error}`);}));
-          unsubs.push(onSnapshot(query(collection(activeRuntime.db,'operationsPushDispatches'),orderBy('createdAt','desc'),limit(8)),snapshot=>{if(!isCurrent())return;dispatches=snapshot.docs.map(item=>({id:item.id,...item.data()}));renderAll();},error=>{if(isCurrent()){dispatches=[];renderDispatchHistory();$('dispatch-list').textContent=`알림 이력을 읽지 못했습니다: ${error.message??error}`;}}));
+          unsubs.push(onSnapshot(query(collection(activeRuntime.db,'operationsPushDispatches'),orderBy('createdAt','desc'),limit(8)),snapshot=>{if(!isCurrent())return;dispatches=snapshot.docs.map(item=>({id:item.id,...item.data()}));renderAll();},error=>{if(isCurrent()){dispatches=[];renderDispatchHistory();const list=$('dispatch-list');if(list)list.textContent=`알림 이력을 읽지 못했습니다: ${error.message??error}`;}}));
         }catch(error){if(ticket!==authGeneration||environmentKey!==activeEnvironmentKey)return;const message=`운영자 권한을 확인하지 못했습니다: ${error.message??error}`;setLocked(true);renderLoginState('error',{user,message});status(message);}
       }
       function observeActiveEnvironment(){
@@ -296,7 +302,7 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
         if(writeInFlight||nextKey===activeEnvironmentKey||!environments[nextKey])return;
         if(gamesPanel.dirty&&!window.confirm('저장하지 않은 게임 설정을 버리고 서버를 전환할까요?'))return;
         if(nextKey==='production'&&!window.confirm('모시겜 본 서버로 전환할까요? 전환만으로 데이터는 변경되지 않지만, 이후 저장과 알림 발송은 실제 사용자에게 반영됩니다.'))return;
-        authGeneration++;gamesPanel.reset(nextKey,false);usagePanel.reset(nextKey,false);clearSubscriptions();authUnsub?.();authUnsub=null;clearTimeout(authCheckTimer);authCheckTimer=null;activeEnvironmentKey=nextKey;localStorage.setItem('mosigameOperationsEnvironment',nextKey);runtime=runtimes[nextKey];state=structuredClone(defaults);dispatches=[];pushStatus.phase='locked';pushStatus.data=null;selectedPanel=null;manualPanelSelection=false;$('alert-confirm').checked=false;setLocked(true);renderLoginState('checking');renderAll();status(`${environment().label} 연결을 확인하는 중입니다.`);observeActiveEnvironment();
+        authGeneration++;gamesPanel.reset(nextKey,false);usagePanel.reset(nextKey,false);clearSubscriptions();authUnsub?.();authUnsub=null;clearTimeout(authCheckTimer);authCheckTimer=null;activeEnvironmentKey=nextKey;localStorage.setItem('mosigameOperationsEnvironment',nextKey);runtime=runtimes[nextKey];state=structuredClone(defaults);dispatches=[];pushStatus.phase='locked';pushStatus.data=null;selectedPanel=null;manualPanelSelection=false;if($('alert-confirm'))$('alert-confirm').checked=false;setLocked(true);renderLoginState('checking');renderAll();status(`${environment().label} 연결을 확인하는 중입니다.`);observeActiveEnvironment();
       }
       document.querySelectorAll('[data-environment]').forEach(button=>button.addEventListener('click',()=>switchEnvironment(button.dataset.environment)));
       renderLoginState('checking');renderAll();
