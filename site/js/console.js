@@ -1,5 +1,6 @@
 import {createUsagePanel} from './usage.js';
 import {createGamesPanel} from './games.js';
+import {fitBalancedText} from './preview-text.js';
 export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth,getIdTokenResult,getRedirectResult,onAuthStateChanged,signInWithPopup,signInWithRedirect,signOut,collection,doc,getFirestore,limit,onSnapshot,orderBy,query,getFunctions,httpsCallable},{initialPanel='usage',loadUsage}={}) {
       const environments = {
         test:{label:'TEST 서버',shortLabel:'TEST',projectId:'ban-pick-simulator',config:{apiKey:'AIzaSyDDw0DN-3Hv5rpSccdjeygfh0XYLVD1txo',authDomain:'ban-pick-simulator.firebaseapp.com',projectId:'ban-pick-simulator',storageBucket:'ban-pick-simulator.firebasestorage.app',messagingSenderId:'127477049099',appId:'1:127477049099:web:c11a93f52655e4a0dd640e'}},
@@ -57,8 +58,15 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
       }
       function renderDevicePreview(kind, current) {
         const labels = previewLabels[selectedLocale[kind]];
-        document.querySelectorAll(`[data-preview-title="${kind}"]`).forEach(node => node.textContent=current.title || labels[`${kind}Title`]);
-        document.querySelectorAll(`[data-preview-body="${kind}"]`).forEach(node => {node.textContent=current.body;node.hidden=!current.body;});
+        const fallbackTitle=labels[`${kind}Title`];
+        document.querySelectorAll(`[data-preview-title="${kind}"]`).forEach(node => {
+          const phone=node.closest('.preview-phone');const fit=fitBalancedText(current.title||fallbackTitle,{maxWidth:phone?256:404,maxLines:3,fontSize:23,fontWeight:900,locale:selectedLocale[kind]});
+          node.textContent=fit.text;node.style.setProperty('--balanced-scale',fit.scale);
+        });
+        document.querySelectorAll(`[data-preview-body="${kind}"]`).forEach(node => {
+          const phone=node.closest('.preview-phone');const fit=fitBalancedText(current.body,{maxWidth:phone?256:404,maxLines:8,fontSize:15,fontWeight:400,locale:selectedLocale[kind]});
+          node.textContent=fit.text;node.hidden=!current.body;node.style.setProperty('--balanced-scale',fit.scale);
+        });
         document.querySelectorAll(`[data-preview-kind="${kind}"]`).forEach(node => node.classList.toggle('is-maintenance',kind==='maintenance'));
         document.querySelectorAll(`[data-preview-secondary="${kind}"]`).forEach(node => node.textContent=kind==='maintenance'?labels.later:labels.close);
         document.querySelectorAll(`[data-preview-primary="${kind}"]`).forEach(node => {
@@ -68,7 +76,10 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
         if(kind==='notice')document.querySelectorAll('[data-preview-actions="notice"]').forEach(node=>node.classList.toggle('is-close-only',!state.notice.showStoreButton));
         if(kind==='maintenance') {
           document.querySelectorAll('[data-preview-period-label="maintenance"]').forEach(node => node.textContent=labels.period);
-          document.querySelectorAll('[data-preview-period="maintenance"]').forEach(node => {node.textContent=state.maintenance.maintenancePeriod || '';const wrap=node.closest('.announcement-period');if(wrap)wrap.hidden=!state.maintenance.maintenancePeriod;});
+          document.querySelectorAll('[data-preview-period="maintenance"]').forEach(node => {
+            const phone=node.closest('.preview-phone');const fit=fitBalancedText(state.maintenance.maintenancePeriod||'',{maxWidth:phone?222:370,maxLines:3,fontSize:18,fontWeight:900,locale:selectedLocale.maintenance});
+            node.textContent=fit.text;node.style.setProperty('--balanced-scale',fit.scale);const wrap=node.closest('.announcement-period');if(wrap)wrap.hidden=!state.maintenance.maintenancePeriod;
+          });
         }
       }
       const preferredPanel = () => initialPanel;
@@ -322,6 +333,7 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
       }
       document.querySelectorAll('[data-environment]').forEach(button=>button.addEventListener('click',()=>switchEnvironment(button.dataset.environment)));
       renderLoginState('checking');renderAll();
+      if(document.fonts?.ready)document.fonts.ready.then(()=>renderAll());
       observeActiveEnvironment();
     
 }

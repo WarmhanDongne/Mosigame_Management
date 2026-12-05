@@ -45,3 +45,19 @@
 .phone-screen .announcement-period strong{font-size:9px}
 @media(max-width:700px){.app-announcement{width:calc(100% - 36px);padding-left:20px;padding-right:20px}.app-announcement h3{font-size:20px}.app-announcement p{font-size:14px}}
 .preview-device.preview-tablet{width:100%}.preview-device.preview-tablet .tablet-screen{width:100%;max-width:460px;min-height:0;height:auto;aspect-ratio:4 / 3;margin:0 auto}
+.app-announcement h3,.app-announcement p,.announcement-period strong{white-space:pre-line}
+.app-announcement h3{font-size:calc(23px * var(--balanced-scale,1))}
+.app-announcement p{font-size:calc(15px * var(--balanced-scale,1))}
+.announcement-period strong{font-size:calc(18px * var(--balanced-scale,1))}
+.preview-device.preview-tablet .app-announcement{width:460px;max-width:none;left:50%;margin-left:0;margin-right:0;transform:translateX(-50%) scale(.78);transform-origin:top center}
+.preview-device.preview-phone .app-announcement{width:312px;max-width:none;left:50%;margin-left:0;margin-right:0;padding:58px 28px 25px;border-width:3px;border-radius:25px;box-shadow:8px 8px 0 #0e0a3d;transform:translateX(-50%) scale(.5);transform-origin:top center}
+.preview-device.preview-phone .announcement-badge{top:-44px;width:88px;height:88px;border-width:3px;box-shadow:4px 4px 0 #0e0a3d}
+.preview-device.preview-phone .announcement-icon{width:38px;height:38px}
+.preview-device.preview-phone .announcement-tag{padding:3px 9px;border-width:1.5px;border-radius:6px;font-size:11px;letter-spacing:1.1px}
+.preview-device.preview-phone .app-announcement h3{margin-top:11px;font-size:calc(23px * var(--balanced-scale,1))}
+.preview-device.preview-phone .app-announcement p{margin-top:9px;font-size:calc(15px * var(--balanced-scale,1))}
+.preview-device.preview-phone .announcement-actions{gap:12px;margin-top:21px}
+.preview-device.preview-phone .announcement-actions button{height:51px;padding:0 22px;border-width:3px;border-radius:8px;box-shadow:4px 4px 0 #111;font-size:16px}
+.preview-device.preview-phone .announcement-period{gap:4px;margin-top:18px;padding:15px;border-width:2px;border-radius:14px}
+.preview-device.preview-phone .announcement-period small{font-size:12px}
+.preview-device.preview-phone .announcement-period strong{font-size:calc(18px * var(--balanced-scale,1))}
