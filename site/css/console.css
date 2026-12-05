@@ -61,3 +61,5 @@
 .preview-device.preview-phone .announcement-period{gap:4px;margin-top:18px;padding:15px;border-width:2px;border-radius:14px}
 .preview-device.preview-phone .announcement-period small{font-size:12px}
 .preview-device.preview-phone .announcement-period strong{font-size:calc(18px * var(--balanced-scale,1))}
+@media(min-width:1051px){.form-layout{grid-template-columns:minmax(0,620px) minmax(560px,1fr);justify-content:start}.device-previews{overflow:hidden}.device-preview-grid{grid-template-columns:minmax(0,1fr) minmax(150px,180px);align-items:start;gap:16px}}
+@media(min-width:1051px) and (max-width:1600px){.form-layout{grid-template-columns:minmax(0,1fr) minmax(440px,42%)}.device-preview-grid{grid-template-columns:minmax(0,1fr) 150px}.preview-device.preview-phone{max-width:150px}.preview-device.preview-tablet .app-announcement{transform:translateX(-50%) scale(.74)}.preview-device.preview-phone .app-announcement{transform:translateX(-50%) scale(.46)}}
