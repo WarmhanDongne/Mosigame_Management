@@ -4,14 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
-    <title>Mosigame · 알림</title>
+    <title>Mosigame · 이용 현황</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./console.css">
     <link rel="stylesheet" href="./usage.css">
   </head>
-  <body class="is-locked" data-panel="alert">
+  <body class="is-locked" data-panel="usage">
     <main>
       <div hidden aria-hidden="true"><i id="auth-dot" class="dot"></i><span id="auth-status">로그인 필요</span><button id="sign-in" type="button">Google로 로그인</button></div>
       <div id="console-wrap" class="console-wrap">
@@ -26,36 +26,18 @@
             <div class="sidebar-bottom">
               <nav class="external-links" aria-label="외부 운영 링크">
                 <a id="firebase-console-link" class="external-link" href="https://console.firebase.google.com/project/ban-pick-simulator/overview" target="_blank" rel="noopener noreferrer"><img src="./assets/firebase_28dp.png" alt="" /><span>Firebase</span></a>
-                <a class="external-link" href="https://github.com/WarmhanDongne/project00" target="_blank" rel="noopener noreferrer"><img src="./assets/github.png" alt="" /><span>GitHub</span></a>
+                <a class="external-link" href="https://github.com/WarmhanDongne/Mosigame_Management" target="_blank" rel="noopener noreferrer"><img src="./assets/github.png" alt="" /><span>GitHub</span></a>
                 <a class="external-link" href="https://appstoreconnect.apple.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/appstoreconnect.jpeg" alt="" /><span>App Store Connect</span></a>
                 <a class="external-link" href="https://play.google.com/console/" target="_blank" rel="noopener noreferrer"><img src="./assets/play-console-blue.png" alt="" /><span>Play Console</span></a>
                 <a class="external-link" href="https://play.google.com/store/apps/details?id=com.warmhandongne.msg" target="_blank" rel="noopener noreferrer"><img src="./assets/google-play-store.webp" alt="" /><span>Google Play</span></a>
-                <a class="external-link" href="https://apps.apple.com/app/id6828464086" target="_blank" rel="noopener noreferrer"><img src="./assets/app-store-ios.webp" alt="" /><span>App Store</span></a>
+                <a class="external-link" href="https://apps.apple.com/kr/app/%EB%AA%A8%EC%8B%9C%EA%B2%9C-%EB%AA%A8%EC%9D%B4%EB%A9%B4-%EC%8B%9C%EC%9E%91%ED%95%98%EB%8A%94-%EA%B2%8C%EC%9E%84/id6828464086" target="_blank" rel="noopener noreferrer"><img src="./assets/app-store-ios.webp" alt="" /><span>App Store</span></a>
               </nav>
               <div class="sidebar-account"><span id="account-email">운영자 로그인 필요</span><span class="admin-badge">operationsAdmin</span><button id="sign-out" class="campaign-sign-out hidden" type="button">로그아웃</button></div>
             </div>
           </aside>
           <div class="editor-panel">
             <p id="status" class="console-status" role="status">로그인 후 공지와 점검 상태를 확인하고 설정할 수 있습니다.</p>
-            <article id="alert-editor" class="card editor-card alert-editor" hidden>
-
-          <h2>알림</h2><div class="content-panel form-layout"><div class="form-fields">
-          <p id="alert-description" class="desc">선택한 Firebase에 최근 60일 안에 등록된 휴대폰으로 한 번 발송합니다.</p>
-          <div class="alert-target"><div><b>발송 대상</b><strong id="alert-target-label">TEST 등록 휴대폰 전체</strong></div><span>태블릿과 로그아웃한 기기는 제외하며, 잘못된 토큰은 발송 후 자동 정리합니다.</span></div>
-          <div class="languages" data-kind="alert"></div>
-          <label for="alert-title">제목</label><input id="alert-title" maxlength="80" />
-          <label for="alert-body">본문</label><textarea id="alert-body" maxlength="500"></textarea>
-          <label class="alert-confirm"><input id="alert-confirm" type="checkbox" /><span id="alert-confirm-label">TEST 등록 기기 전체에 즉시 발송되는 내용을 확인했습니다.</span></label>
-          <div class="actions"><button id="send-alert" class="danger" type="button">TEST 알림 발송</button></div>
-
-        </div><div class="device-previews" data-preview-kind="alert" aria-label="운영 알림 미리보기">
-            <div class="device-preview-heading"><div><b>PUSH PREVIEW</b><span>선택한 언어의 제목과 본문이 실제 OS 알림 형태로 표시됩니다.</span></div></div>
-            <div class="push-preview-grid">
-              <section class="push-device"><strong>ANDROID</strong><div class="os-notification"><span class="notification-icon">M</span><div class="notification-copy"><b data-alert-preview-title></b><p data-alert-preview-body></p></div><span class="notification-time">지금</span></div></section>
-              <section class="push-device"><strong>iPHONE</strong><div class="os-notification"><span class="notification-icon">M</span><div class="notification-copy"><b data-alert-preview-title></b><p data-alert-preview-body></p></div><span class="notification-time">지금</span></div></section>
-            </div>
-          </div>
-          </div></article>
+            <article id="usage-editor" class="card editor-card" hidden></article>
           </div>
         </section>
         <section id="login-gate" class="login-gate" aria-live="polite">

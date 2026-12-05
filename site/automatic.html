@@ -4,14 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
-    <title>Mosigame · 공지</title>
+    <title>Mosigame · 자동 알림</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./console.css">
     <link rel="stylesheet" href="./usage.css">
   </head>
-  <body class="is-locked" data-panel="notice">
+  <body class="is-locked" data-panel="automatic">
     <main>
       <div hidden aria-hidden="true"><i id="auth-dot" class="dot"></i><span id="auth-status">로그인 필요</span><button id="sign-in" type="button">Google로 로그인</button></div>
       <div id="console-wrap" class="console-wrap">
@@ -26,35 +26,24 @@
             <div class="sidebar-bottom">
               <nav class="external-links" aria-label="외부 운영 링크">
                 <a id="firebase-console-link" class="external-link" href="https://console.firebase.google.com/project/ban-pick-simulator/overview" target="_blank" rel="noopener noreferrer"><img src="./assets/firebase_28dp.png" alt="" /><span>Firebase</span></a>
-                <a class="external-link" href="https://github.com/WarmhanDongne/project00" target="_blank" rel="noopener noreferrer"><img src="./assets/github.png" alt="" /><span>GitHub</span></a>
+                <a class="external-link" href="https://github.com/WarmhanDongne/Mosigame_Management" target="_blank" rel="noopener noreferrer"><img src="./assets/github.png" alt="" /><span>GitHub</span></a>
                 <a class="external-link" href="https://appstoreconnect.apple.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/appstoreconnect.jpeg" alt="" /><span>App Store Connect</span></a>
                 <a class="external-link" href="https://play.google.com/console/" target="_blank" rel="noopener noreferrer"><img src="./assets/play-console-blue.png" alt="" /><span>Play Console</span></a>
                 <a class="external-link" href="https://play.google.com/store/apps/details?id=com.warmhandongne.msg" target="_blank" rel="noopener noreferrer"><img src="./assets/google-play-store.webp" alt="" /><span>Google Play</span></a>
-                <a class="external-link" href="https://apps.apple.com/app/id6828464086" target="_blank" rel="noopener noreferrer"><img src="./assets/app-store-ios.webp" alt="" /><span>App Store</span></a>
+                <a class="external-link" href="https://apps.apple.com/kr/app/%EB%AA%A8%EC%8B%9C%EA%B2%9C-%EB%AA%A8%EC%9D%B4%EB%A9%B4-%EC%8B%9C%EC%9E%91%ED%95%98%EB%8A%94-%EA%B2%8C%EC%9E%84/id6828464086" target="_blank" rel="noopener noreferrer"><img src="./assets/app-store-ios.webp" alt="" /><span>App Store</span></a>
               </nav>
               <div class="sidebar-account"><span id="account-email">운영자 로그인 필요</span><span class="admin-badge">operationsAdmin</span><button id="sign-out" class="campaign-sign-out hidden" type="button">로그아웃</button></div>
             </div>
           </aside>
           <div class="editor-panel">
             <p id="status" class="console-status" role="status">로그인 후 공지와 점검 상태를 확인하고 설정할 수 있습니다.</p>
-            <article id="notice-editor" class="card editor-card">
-
-          <h2>공지</h2><div class="content-panel form-layout"><div class="form-fields">
-          <p class="desc">앱 로비에 표시됩니다. “상점으로”를 누르면 태블릿 상점으로 이동합니다.</p>
-          <div class="switch-row"><div><strong>공지 표시</strong><div class="help">켜면 로그인한 앱에 실시간 반영됩니다.</div></div><input id="notice-active" class="switch" type="checkbox" aria-label="최근 공지 표시" /></div>
-          <div class="switch-row store-button-setting"><div><strong>상점으로 버튼</strong><div class="help">태블릿·휴대폰 공지에 표시합니다.</div></div><input id="notice-store-button" class="switch" type="checkbox" aria-label="공지 상점으로 버튼 표시" /></div>
-          <div class="languages" data-kind="notice"></div>
-          <label for="notice-title">제목</label><input id="notice-title" maxlength="80" />
-          <label for="notice-body">본문</label><textarea id="notice-body" maxlength="500"></textarea>
-          <div class="actions"><button class="primary save" data-kind="notice" type="button">최근 공지 저장</button></div>
-        </div><div class="device-previews" data-preview-kind="notice" aria-label="공지 화면 미리보기">
-            <div class="device-preview-heading"><div><b>SCREEN PREVIEW</b><span>입력 중인 내용이 두 화면에 바로 반영됩니다.</span></div></div>
-            <div class="device-preview-grid">
-              <section class="preview-device preview-tablet"><strong>태블릿 · 공용 화면</strong><div class="tablet-screen"><div class="tablet-lobby"><span>MOSIGAME</span><i></i><i></i><i></i></div><div class="preview-scrim"></div><div class="app-announcement"><div class="announcement-badge">⌁</div><span class="announcement-tag">NOTICE</span><h3 data-preview-title="notice"></h3><p data-preview-body="notice"></p><div class="announcement-actions" data-preview-actions="notice"><button data-preview-secondary="notice" type="button" tabindex="-1">닫기</button><button data-preview-primary="notice" type="button" tabindex="-1">상점으로</button></div></div></div></section>
-              <section class="preview-device preview-phone"><strong>휴대폰 · 개인 화면</strong><div class="phone-screen"><div class="phone-status"><span>9:41</span><span>●●●</span></div><div class="phone-game"><span>모시겜</span><i></i><i></i></div><div class="preview-scrim"></div><div class="app-announcement"><div class="announcement-badge">⌁</div><span class="announcement-tag">NOTICE</span><h3 data-preview-title="notice"></h3><p data-preview-body="notice"></p><div class="announcement-actions" data-preview-actions="notice"><button data-preview-secondary="notice" type="button" tabindex="-1">닫기</button><button data-preview-primary="notice" type="button" tabindex="-1">상점으로</button></div></div></div></section>
-            </div>
-          </div>
-          </div></article>
+            <article id="automatic-editor" class="editor-card" hidden>          <section class="dispatch-history" aria-labelledby="automatic-push-title">
+            <h2 id="automatic-push-title">자동 알림</h2>
+            <p>게임 시작·내 차례·종료 자동 알림의 FCM 요청 결과입니다.</p>
+            <div class="alert-state" role="status" aria-live="polite"><b id="automatic-push-environment">TEST Firebase · 자동 푸시</b><strong id="alert-overview">로그인 후 확인</strong><span id="alert-help">운영자만 집계를 볼 수 있습니다.</span></div>
+            <div class="table-scroll"><table><thead><tr><th>알림</th><th>FCM 수락</th><th>요청 거절</th><th>마지막 요청</th></tr></thead><tbody><tr><th scope="row">게임 시작</th><td id="gameStarted-accepted">—</td><td id="gameStarted-rejected">—</td><td id="gameStarted-time">기록 없음</td></tr><tr><th scope="row">내 차례</th><td id="yourTurn-accepted">—</td><td id="yourTurn-rejected">—</td><td id="yourTurn-time">기록 없음</td></tr><tr><th scope="row">게임 종료</th><td id="gameFinished-accepted">—</td><td id="gameFinished-rejected">—</td><td id="gameFinished-time">기록 없음</td></tr></tbody></table></div>
+            <p class="help">누적 수치는 FCM API의 수락·거절과 요청 자체의 실패를 집계합니다. 실제 기기 표시나 사용자의 확인을 증명하지 않습니다. 토큰·사용자·방 정보는 이 집계에 저장하지 않습니다.</p>
+          </section></article>
           </div>
         </section>
         <section id="login-gate" class="login-gate" aria-live="polite">

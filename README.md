@@ -2,6 +2,21 @@
 
 Mosigame의 공지·점검·푸시 알림 관리용 정적 웹 콘솔입니다.
 
+## 폴더 구조
+
+```text
+Mosigame_Management/
+├── site/       # GitHub Pages에 배포되는 정적 콘솔
+│   ├── *.html  # 운영 항목별 페이지
+│   ├── *.js    # 공통 콘솔·데이터 어댑터
+│   ├── *.css   # 공통·이용 현황 스타일
+│   └── assets/ # Firebase·스토어·GitHub 아이콘
+├── docs/       # 로컬 운영 문서
+└── .github/    # Pages 배포 워크플로
+```
+
+배포 워크플로는 `site/`만 Pages 아티팩트로 올리므로 공개 URL 경로는 기존과 같습니다.
+
 ## 제공 범위
 
 - 최근 공지(A)와 서버 점검(B)의 다국어 내용·표시 여부 관리
