@@ -7,15 +7,17 @@ Mosigame의 공지·점검·푸시 알림 관리용 정적 웹 콘솔입니다.
 ```text
 Mosigame_Management/
 ├── site/       # GitHub Pages에 배포되는 정적 콘솔
-│   ├── *.html  # 운영 항목별 페이지
-│   ├── *.js    # 공통 콘솔·데이터 어댑터
-│   ├── *.css   # 공통·이용 현황 스타일
-│   └── assets/ # Firebase·스토어·GitHub 아이콘
+│   ├── html/   # 운영 항목별 실제 HTML 페이지
+│   ├── js/     # 공통 콘솔·데이터 어댑터
+│   ├── css/    # 공통·이용 현황 스타일
+│   ├── assets/ # Firebase·스토어·GitHub 아이콘
+│   └── *.html  # 기존 공개 주소를 유지하는 진입 리다이렉트
 ├── docs/       # 로컬 운영 문서
 └── .github/    # Pages 배포 워크플로
 ```
 
-배포 워크플로는 `site/`만 Pages 아티팩트로 올리므로 공개 URL 경로는 기존과 같습니다.
+배포 워크플로는 `site/`만 Pages 아티팩트로 올리며, 루트 HTML은 `html/`의 실제 페이지로
+이동합니다. 기존 공개 URL은 리다이렉트로 계속 사용할 수 있습니다.
 
 ## 제공 범위
 
