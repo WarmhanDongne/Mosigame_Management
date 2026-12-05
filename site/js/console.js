@@ -40,10 +40,10 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
       const copy = kind => state[kind].localized[selectedLocale[kind]];
       const ensureCopy = (kind, locale) => state[kind].localized[locale] ??= {title:'',body:''};
       const previewLabels = {
-        ko:{close:'닫기',store:'상점으로',later:'나중에',period:'점검 시간',emptyTitle:'제목 미입력',emptyBody:'본문 미입력',emptyPeriod:'점검 시간 미입력'},
-        en:{close:'Close',store:'Go to store',later:'Later',period:'Maintenance window',emptyTitle:'No title',emptyBody:'No message',emptyPeriod:'Maintenance window not set'},
-        'zh-Hans':{close:'关闭',store:'前往商店',later:'稍后',period:'维护时间',emptyTitle:'未填写标题',emptyBody:'未填写正文',emptyPeriod:'未填写维护时间'},
-        'zh-Hant':{close:'關閉',store:'前往商店',later:'稍後',period:'維護時間',emptyTitle:'未填寫標題',emptyBody:'未填寫正文',emptyPeriod:'未填寫維護時間'},
+        ko:{close:'닫기',store:'상점으로',later:'나중에',period:'점검 시간',noticeTitle:'새 소식',maintenanceTitle:'서버 점검 안내'},
+        en:{close:'Close',store:'Go to store',later:'Later',period:'Maintenance window',noticeTitle:'What’s new',maintenanceTitle:'Maintenance notice'},
+        'zh-Hans':{close:'关闭',store:'前往商店',later:'稍后',period:'维护时间',noticeTitle:'最新消息',maintenanceTitle:'服务器维护通知'},
+        'zh-Hant':{close:'關閉',store:'前往商店',later:'稍後',period:'維護時間',noticeTitle:'最新消息',maintenanceTitle:'伺服器維護通知'},
       };
       function renderEnvironmentUi(){
         const current=environment();
@@ -57,8 +57,8 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
       }
       function renderDevicePreview(kind, current) {
         const labels = previewLabels[selectedLocale[kind]];
-        document.querySelectorAll(`[data-preview-title="${kind}"]`).forEach(node => node.textContent=current.title || labels.emptyTitle);
-        document.querySelectorAll(`[data-preview-body="${kind}"]`).forEach(node => node.textContent=current.body || labels.emptyBody);
+        document.querySelectorAll(`[data-preview-title="${kind}"]`).forEach(node => node.textContent=current.title || labels[`${kind}Title`]);
+        document.querySelectorAll(`[data-preview-body="${kind}"]`).forEach(node => {node.textContent=current.body;node.hidden=!current.body;});
         document.querySelectorAll(`[data-preview-kind="${kind}"]`).forEach(node => node.classList.toggle('is-maintenance',kind==='maintenance'));
         document.querySelectorAll(`[data-preview-secondary="${kind}"]`).forEach(node => node.textContent=kind==='maintenance'?labels.later:labels.close);
         document.querySelectorAll(`[data-preview-primary="${kind}"]`).forEach(node => {
@@ -68,7 +68,7 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
         if(kind==='notice')document.querySelectorAll('[data-preview-actions="notice"]').forEach(node=>node.classList.toggle('is-close-only',!state.notice.showStoreButton));
         if(kind==='maintenance') {
           document.querySelectorAll('[data-preview-period-label="maintenance"]').forEach(node => node.textContent=labels.period);
-          document.querySelectorAll('[data-preview-period="maintenance"]').forEach(node => node.textContent=state.maintenance.maintenancePeriod || labels.emptyPeriod);
+          document.querySelectorAll('[data-preview-period="maintenance"]').forEach(node => {node.textContent=state.maintenance.maintenancePeriod || '';const wrap=node.closest('.announcement-period');if(wrap)wrap.hidden=!state.maintenance.maintenancePeriod;});
         }
       }
       const preferredPanel = () => initialPanel;

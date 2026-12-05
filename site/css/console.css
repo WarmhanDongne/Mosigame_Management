@@ -11,3 +11,36 @@
 @media(max-width:700px){.external-links{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar-account{padding:0 4px}}
 
 .editor-card.panel-enter{animation:panel-enter .2s ease both}@keyframes panel-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* 운영 앱의 PlatformAnnouncementDialog와 동일한 카드·타이포·버튼 토큰입니다. */
+.preview-scrim{background:rgba(14,10,61,.62)}
+.app-announcement{width:calc(100% - 48px);max-width:460px;margin:56px auto 28px;padding:58px 28px 25px;background:#fff;border:3px solid #111;border-top-color:transparent;border-radius:25px;text-align:center;box-shadow:8px 8px 0 #0e0a3d}
+.announcement-badge{display:grid;place-items:center;position:absolute;top:-44px;left:50%;transform:translateX(-50%);width:88px;height:88px;border:3px solid #111;border-radius:50%;background:#f2e14c;box-shadow:4px 4px 0 #0e0a3d}
+.announcement-icon{display:block;width:38px;height:38px}
+.announcement-tag{display:inline-block;padding:3px 9px;color:#111;background:#e8835a;border:1.5px solid #111;border-radius:6px;font-family:'IBM Plex Sans KR',sans-serif;font-size:11px;font-weight:900;letter-spacing:1.1px;line-height:1.25}
+.app-announcement h3{margin:11px 0 0;color:#111;font-family:'IBM Plex Sans KR',sans-serif;font-size:23px;font-weight:900;line-height:1.25;letter-spacing:0}
+.app-announcement p{margin:9px 0 0;color:#55527a;font-family:'IBM Plex Sans KR',sans-serif;font-size:15px;font-weight:400;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.announcement-actions{display:flex;gap:12px;margin-top:21px}
+.announcement-actions button{flex:1;height:51px;min-width:0;padding:0 22px;border:3px solid #111;border-radius:8px;background:#a4d65e;color:#0e0a3d;box-shadow:4px 4px 0 #111;font-family:'IBM Plex Sans KR',sans-serif;font-size:16px;font-weight:700;line-height:1.2}
+.announcement-actions button:first-child:not(:only-child){border:2px solid #0e0a3d;background:transparent;color:#0e0a3d}
+.announcement-actions.is-close-only button{border:3px solid #111;background:#a4d65e;color:#0e0a3d}
+.announcement-period{display:flex;flex-direction:column;gap:4px;width:100%;margin-top:18px;margin-bottom:0;padding:15px;background:#0e0a3d;border:2px solid #111;border-radius:14px;color:#fff;font-family:'IBM Plex Sans KR',sans-serif}
+.announcement-period small{font-size:12px;line-height:1.2;color:rgba(255,255,255,.76)}
+.announcement-period strong{color:#f2e14c;font-size:18px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+.device-previews.is-maintenance .announcement-badge{background:#e8835a}
+.device-previews.is-maintenance .announcement-tag{background:#f2e14c}
+.device-previews.is-maintenance .announcement-actions{display:none}
+.tablet-screen .app-announcement{margin-top:56px}
+.phone-screen .app-announcement{width:calc(100% - 24px);margin-top:28px;margin-bottom:14px;padding:29px 14px 13px;border-width:1.5px;border-radius:12.5px;box-shadow:4px 4px 0 #0e0a3d}
+.phone-screen .announcement-badge{top:-22px;width:44px;height:44px;border-width:1.5px;box-shadow:2px 2px 0 #0e0a3d}
+.phone-screen .announcement-icon{width:19px;height:19px}
+.phone-screen .announcement-tag{padding:1.5px 4.5px;border-width:1px;border-radius:3px;font-size:5.5px;letter-spacing:.55px}
+.phone-screen .app-announcement h3{margin-top:5.5px;font-size:11.5px}
+.phone-screen .app-announcement p{margin-top:4.5px;font-size:7.5px;line-height:1.55}
+.phone-screen .announcement-actions{gap:6px;margin-top:10.5px}
+.phone-screen .announcement-actions button{height:25.5px;padding:0 11px;border-width:1.5px;border-radius:4px;box-shadow:2px 2px 0 #111;font-size:8px}
+.phone-screen .announcement-actions button:first-child:not(:only-child){border-width:1px}
+.phone-screen .announcement-period{gap:2px;margin-top:9px;padding:7.5px;border-width:1px;border-radius:7px}
+.phone-screen .announcement-period small{font-size:6px}
+.phone-screen .announcement-period strong{font-size:9px}
+@media(max-width:700px){.app-announcement{width:calc(100% - 36px);padding-left:20px;padding-right:20px}.app-announcement h3{font-size:20px}.app-announcement p{font-size:14px}}
