@@ -9,7 +9,7 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
       const serviceLinks = {
         firebase:{test:'https://console.firebase.google.com/project/ban-pick-simulator/overview',production:'https://console.firebase.google.com/project/project0000-ec01e/overview'},
       };
-      const runtimes=Object.fromEntries(Object.entries(environments).map(([key,value])=>{const app=initializeApp(value.config,`operations-${key}`);const auth=getAuth(app);const db=getFirestore(app);const functions=getFunctions(app,'asia-northeast3');return [key,{app,auth,db,functions,callUpdate:httpsCallable(functions,'updatePlatformAnnouncement'),callSendAlert:httpsCallable(functions,'sendOperationsPushNotification'),callSaveGames:httpsCallable(functions,'updateOperationsGameVisibility')}];}));
+      const runtimes=Object.fromEntries(Object.entries(environments).map(([key,value])=>{const app=initializeApp(value.config,`operations-${key}`);const auth=getAuth(app);const db=getFirestore(app);const functions=getFunctions(app,'asia-northeast3');return [key,{app,auth,db,functions,callUpdate:httpsCallable(functions,'updatePlatformAnnouncement'),callSendAlert:httpsCallable(functions,'sendOperationsPushNotification'),callSaveGames:httpsCallable(functions,'updateOperationsGameVisibility'),callUsage:httpsCallable(functions,'getOperationsUsage')}];}));
       let activeEnvironmentKey=localStorage.getItem('mosigameOperationsEnvironment')==='production'?'production':'test';
       let runtime=runtimes[activeEnvironmentKey];
       let authorized=false, writeInFlight=false;
@@ -34,7 +34,7 @@ export function startOperationsConsole({initializeApp,GoogleAuthProvider,getAuth
       const setText = (id,text) => {const node=$(id);if(node)node.textContent=text;};
       const status = text => setText('status',text);
       const environment = () => environments[activeEnvironmentKey];
-      const usagePanel = $('usage-editor') ? createUsagePanel($('usage-editor'),{load:loadUsage??(async()=>({status:'not_configured',warnings:['Analytics 연결 준비 중입니다. 서버 조회 기능을 연결하면 실제 이용 현황이 표시됩니다.']}))}) : {reset(){},ensureLoaded(){}};
+      const usagePanel = $('usage-editor') ? createUsagePanel($('usage-editor'),{load:loadUsage??(async({days,environment})=>{if(!authorized||environment!==activeEnvironmentKey)throw new Error('운영자 확인 또는 서버 선택을 확인해 주세요.');const target=runtimes[environment];return (await target.callUsage({days})).data;})}) : {reset(){},ensureLoaded(){}};
       const gamesPanel = $('games-editor') ? createGamesPanel($('games-editor'),{save:payload=>write('callSaveGames',payload)}) : {reset(){},dirty:false};
       const isProduction = () => activeEnvironmentKey === 'production';
       const edit = kind => ({title:$(`${kind}-title`),body:$(`${kind}-body`),active:$(`${kind}-active`),period:$(`${kind}-period`),store:kind==='notice'?$('notice-store-button'):null});
