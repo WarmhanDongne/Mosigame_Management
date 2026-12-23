@@ -1,100 +1,177 @@
-const gameNames = {final_call:'파이널콜',liars_poker:'라이어스',russian_roulette:'러시안 룰렛'};
-const count = value => value == null ? '—' : new Intl.NumberFormat('ko-KR',{maximumFractionDigits:1}).format(value);
-const percent = value => value == null ? '—' : `${count(value * 100)}%`;
-const seconds = value => value == null ? '—' : `${count(value)}초`;
+import { esc, button, segment, row, table, pct, num, duration, stamp, meter } from './ui.js';
+import { nameOf } from './model.js';
+const gameNames = { final_call: '파이널콜', liars_poker: '라이어스', russian_roulette: '러시안 룰렛' };
+const count = (value) =>
+  value == null ? '—' : new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 }).format(value);
+const percent = (value) => (value == null ? '—' : `${count(value * 100)}%`);
+
 export function change(current, previous, rate = false) {
   if (current == null || previous == null) return '비교 자료 없음';
-  if (rate) return `${current >= previous ? '+' : ''}${count((current-previous)*100)}%p`;
+  if (rate) return `${current >= previous ? '+' : ''}${count((current - previous) * 100)}%p`;
   if (previous === 0) return current === 0 ? '변화 없음' : '이전 기간 0 · 증감률 계산 불가';
-  return `${current >= previous ? '+' : ''}${count((current-previous)/previous*100)}%`;
+  return `${current >= previous ? '+' : ''}${count(((current - previous) / previous) * 100)}%`;
 }
-function el(tag, text, className) {
-  const node = document.createElement(tag);
-  if (text != null) node.textContent = text;
-  if (className) node.className = className;
-  return node;
+
+export function week(s) {
+  const report = s.metrics[7],
+    summary = report?.data?.current?.summary;
+  if (!summary)
+    return esc(
+      report?.error ||
+        report?.data?.warnings?.[0] ||
+        (report?.data ? '수집된 데이터가 없습니다.' : '통계를 불러오는 중입니다…'),
+    );
+  return [
+    ['activeUsers', '활성 사용자', '명'],
+    ['gameStarts', '시작한 게임', '판'],
+    ['normalEndRate', '정상 종료율'],
+    ['abandonRate', '중도 종료율'],
+  ]
+    .map(([key, label, unit]) =>
+      row(
+        label,
+        `<strong>${unit ? num(summary[key], unit) : pct(summary[key])}</strong><small>${change(summary[key], report.data.previous?.summary?.[key], !unit)}</small>`,
+      ),
+    )
+    .join('');
 }
-function table(headers, rows) {
-  const wrap=el('div',null,'usage-table-wrap'), node=el('table');
-  const head=el('thead'), tr=el('tr');
-  headers.forEach(h=>{const th=el('th',h);th.scope='col';tr.append(th);});head.append(tr);
-  const body=el('tbody');
-  rows.forEach(row=>{const tr=el('tr');row.forEach((value,index)=>{const td=el(index===0?'th':'td');if(index===0)td.scope='row';if(value instanceof Node)td.append(value);else td.textContent=value;tr.append(td);});body.append(tr);});
-  node.append(head,body);wrap.append(node);return wrap;
-}
-function compared(value, before, format=count, rate=false) {
-  const node=el('span',null,'usage-value');
-  const delta=change(value,before,rate);
-  const comparison=el('small',delta,/^[+-][\d,]+(?:\.\d+)?%p?$/.test(delta)?'usage-delta':'usage-comparison-note');
-  comparison.title='이전 동일 기간 대비';
-  node.append(el('b',format(value)),comparison);return node;
-}
-function section(title, note) {
-  const node=el('section',null,'usage-section');node.append(el('h3',title));if(note)node.append(el('p',note,'usage-note'));return node;
-}
-export function createUsagePanel(root, {load}) {
-  let authorized=false, environment='test', days=7, generation=0, loaded=false;
-  root.classList.add('usage-dashboard');
-  const title=el('h2','이용 현황'), toolbar=el('div',null,'usage-toolbar');
-  const env=el('strong','TEST 서버'), label=el('label','조회 기간'), select=el('select');
-  select.setAttribute('aria-label','이용 현황 조회 기간');
-  for(const d of [7,30]){const option=el('option',`최근 ${d}일`);option.value=String(d);select.append(option);}label.append(select);
-  const refresh=el('button','새로고침');refresh.type='button';
-  toolbar.append(env,label,refresh);
-  const status=el('p','운영자 로그인 후 조회할 수 있습니다.','usage-message');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-  const dates=el('p',null,'usage-note'), body=el('div');
-  root.replaceChildren(title,toolbar,status,dates,body);
-  function reset(nextEnvironment, allowed) {
-    generation++;environment=nextEnvironment;authorized=allowed;loaded=false;
-    env.textContent=environment==='production'?'모시겜 본 서버':'TEST 서버';
-    refresh.disabled=!allowed;select.disabled=!allowed;body.replaceChildren();dates.textContent='';
-    root.removeAttribute('aria-busy');status.textContent=allowed?'기간을 선택한 뒤 조회하세요.':'운영자 로그인 후 조회할 수 있습니다.';
-  }
-  async function fetchData() {
-    if(!authorized)return;
-    const request=++generation;const selectedEnvironment=environment;
-    refresh.disabled=true;root.setAttribute('aria-busy','true');body.replaceChildren();dates.textContent='';status.textContent='이용 현황을 불러오는 중입니다…';
-    try {
-      const data=await load({days,environment:selectedEnvironment});
-      if(request!==generation)return;
-      loaded=true;
-      status.textContent=data.status==='not_configured'?'Analytics 연결 준비 중 · 실제 통계 조회는 아직 연결하지 않았습니다.':data.status==='empty'?'선택한 기간에 수집된 데이터가 없습니다.': '이전 동일 기간과 비교합니다. 비율의 차이는 %p로 표시합니다.';
-      dates.textContent='마지막 데이터 갱신 시각: 연결 후 표시';
-      if(data.fetchedAt)dates.textContent=`마지막 조회: ${new Date(data.fetchedAt).toLocaleString('ko-KR')} · 마지막 데이터 갱신 시각: ${data.lastEventAt ? new Date(data.lastEventAt).toLocaleString('ko-KR') : 'GA Data API에서 제공하지 않음'} · GA 처리 지연으로 최근 수치는 달라질 수 있습니다.`;
-      if(data.period)dates.textContent+=`\n조회 ${data.period.startDate} ~ ${data.period.endDate} / 비교 ${data.previousPeriod.startDate} ~ ${data.previousPeriod.endDate} (${data.timeZone})`;
-      for(const warning of data.warnings??[])body.append(el('p',warning,'usage-warning'));
-      render(data.current??{},data.previous??{},data.lastEventAt);
-    } catch(error) {
-      if(request!==generation)return;
-      loaded=false;
-      const code=String(error?.code??'');
-      status.textContent=code.includes('permission-denied')?'조회 권한이 없습니다. Firebase 운영자 권한과 GA 조회 권한을 확인해 주세요.':code.includes('resource-exhausted')?'Analytics API 할당량을 초과했습니다. 잠시 후 다시 조회해 주세요.':code.includes('failed-precondition')?'Analytics 속성 또는 맞춤 측정기준·측정항목 설정을 확인해 주세요.': '이용 현황을 조회하지 못했습니다. 연결 및 조회 함수 배포 상태를 확인한 뒤 다시 시도해 주세요.';
-    } finally {if(request===generation){refresh.disabled=false;root.removeAttribute('aria-busy');}}
-  }
-  function render(current, previous, lastEventAt) {
-    const summary=el('div',null,'usage-cards');
-    const metrics=[['activeUsers','동의 활성 사용자',count],['sessions','앱 실행 세션',count],['averageSessionDuration','평균 이용 시간',seconds],['gameStarts','전체 게임 시작',count],['normalEndRate','정상 종료율',percent],['abandonRate','전체 게임 중도 종료율',percent],['replaySelections','결과 화면 다시 하기',count]];
-    for(const [key,title,format] of metrics){const card=el('section',null,'usage-card');card.append(el('h3',title),compared(current.summary?.[key],previous.summary?.[key],format,format===percent));summary.append(card);}
-    const updated=el('section',null,'usage-card');updated.append(el('h3','마지막 데이터 갱신'),el('b',lastEventAt?new Date(lastEventAt).toLocaleString('ko-KR'):'연결 후 표시'));summary.append(updated);body.append(summary);
-    const games=section('게임별 이용 현황','개인 강퇴·개인 연결 끊김은 전체 게임이 끝나지 않으면 중도 종료에 포함하지 않습니다.');
-    const gameMetrics=[['starts',count],['completed',count],['abandoned',count],['normalEndRate',percent],['abandonRate',percent],['averageDuration',seconds],['averagePlayers',count],['replaySelections',count],['replaySelectionRate',percent],['replaySuccessRate',percent]];
-    games.append(table(['게임','시작','정상 종료','중도 종료','정상 종료율','중도 종료율','평균 시간','평균 인원','다시 하기','선택률','성공률'],Object.entries(gameNames).map(([id,name])=>[name,...gameMetrics.map(([key,format])=>compared(current.games?.[id]?.[key],previous.games?.[id]?.[key],format,format===percent))])));
-    games.append(el('p','정상 종료율 = 정상 종료 ÷ 시작 · 중도 종료율 = 전체 중도 종료 ÷ 시작 · 다시 하기 선택률 = 선택 ÷ 결과 화면 진입 · 성공률 = 실제 재시작 ÷ 선택. 기간 경계를 걸친 게임으로 비율이 100%를 넘을 수 있습니다.','usage-note'));body.append(games);
-    const rooms=section('방 생성·입장 흐름','성공률 = 성공 ÷ 시도');
-    rooms.append(table(['작업','시도','성공','실패','성공률'],[['create','방 생성'],['join','방 입장']].map(([key,name])=>[name,...[['attempts',count],['success',count],['failure',count],['successRate',percent]].map(([metric,format])=>compared(current.rooms?.[key]?.[metric],previous.rooms?.[key]?.[metric],format,format===percent))])));
-    rooms.append(el('p',`QR 입장 ${percent(current.rooms?.qrRate)} · 코드 입장 ${percent(current.rooms?.codeRate)} (입장 시도 기준)`,'usage-note'));
-    rooms.append(table(['실패 작업','실패 사유','횟수'],(current.rooms?.failures??[{action:'—',reason:'연결 후 표시'}]).map(x=>[x.action,x.reason,count(x.count)])));const columns=el('div',null,'usage-columns');columns.append(rooms);body.append(columns);
-    const tutorials=section('튜토리얼·룰북','완료율 = 완료 ÷ 시작 · 룰북 비율 = 열람 ÷ 게임 시작. 자동 실행과 직접 다시 보기는 별도 집계합니다.');
-    tutorials.append(table(['게임','실행 방식','시작','완료','건너뛰기','완료율'],(current.tutorials??Object.keys(gameNames).flatMap(gameId=>['automatic','manual'].map(source=>({gameId,source})))).map(x=>[gameNames[x.gameId]??x.gameId,x.source==='automatic'?'자동 실행':'직접 다시 보기',count(x.starts),count(x.completed),count(x.skipped),percent(x.completionRate)])));
-    tutorials.append(table(['게임','룰북 열람','시작 대비 열람','휴대폰 열람 비중','태블릿 열람 비중'],Object.entries(gameNames).map(([id,name])=>{const game=current.games?.[id];return [name,count(game?.rulebookViews),percent(game?.rulebookRate),percent(game?.phoneRulebookRate),percent(game?.tabletRulebookRate)];})));columns.append(tutorials);
-    const devices=section('기기·앱 환경','분포는 항목별 활성 사용자 ÷ 해당 분포 행의 사용자 합계입니다. 기간 중 여러 환경을 쓴 기기는 중복될 수 있습니다.');
-    const distributions=el('div',null,'usage-distributions');devices.append(distributions);
-    for(const [key,title] of [['deviceCategory','휴대폰·태블릿'],['operatingSystem','iOS·Android'],['operatingSystemVersion','OS 버전'],['appVersion','앱 버전']]){
-      const group=el('div');distributions.append(group);group.append(el('h4',title),table(['종류','활성 사용자','비율'],(current.distributions?.[key]??[{label:'연결 후 표시'}]).map(x=>[x.label,count(x.users),percent(x.share)])));
-    }
-    const detail=el('details');detail.append(el('summary','주요 기기 종류 펼치기'),table(['기기 모델','활성 사용자','비율'],(current.distributions?.mobileDeviceModel??[{label:'연결 후 표시'}]).map(x=>[x.label,count(x.users),percent(x.share)])));devices.append(detail);body.append(devices);
-  }
-  select.onchange=()=>{days=Number(select.value);loaded=false;fetchData();};refresh.onclick=fetchData;
-  reset('test',false);
-  return {reset,refresh:fetchData,ensureLoaded:()=>{if(!loaded&&root.getAttribute('aria-busy')!=='true')fetchData();}};
+export function stats(s) {
+  const report = s.metrics[s.days],
+    d = report?.data,
+    c = d?.current;
+  const top = `<div class="line"><h1>통계</h1><span>${d?.period ? esc(d.period.startDate + ' ~ ' + d.period.endDate) + ' · KST' : ''}</span>${segment(
+    'days',
+    [
+      [7, '최근 7일'],
+      [30, '최근 30일'],
+    ],
+    s.days,
+  )}${button('refresh', '', '새로고침', report?.loading ? 'disabled' : '')}</div>`;
+  if (!c)
+    return (
+      top +
+      '<p>' +
+      esc(
+        report?.error ||
+          d?.warnings?.[0] ||
+          (d ? '수집된 데이터가 없습니다.' : '통계를 불러오는 중입니다…'),
+      ) +
+      '</p>'
+    );
+  const { summary: u, rooms: r, games, distributions } = c;
+  const entries = Object.entries(games);
+  const title = (id) =>
+    esc(nameOf(s.edit.games?.find((g) => g.id === id) ?? { id, name: gameNames[id] }));
+  const tutorial = (id, source) => c.tutorials.find((t) => t.gameId === id && t.source === source) ?? {};
+  const total = (key) => entries.reduce((sum, [, g]) => sum + g[key], 0);
+  const completed = total('completed');
+  const stages = [
+    ['방 만들기', r.create.success, r.create.successRate, num(r.create.attempts, '번 시도')],
+    ['방 입장', r.join.success, r.join.successRate, num(r.join.attempts, '번 시도')],
+    ['게임 시작', u.gameStarts, null, '전체 게임'],
+    ['끝까지 플레이', completed, u.normalEndRate, '시작 대비'],
+    ['다시 하기', u.replaySelections, completed ? u.replaySelections / completed : null, '종료 대비'],
+  ];
+  const comparison = (key) => change(u[key], d.previous?.summary?.[key]);
+  return (
+    top +
+    `${d.status === 'empty' ? '<p>선택한 기간에 수집된 데이터가 없습니다.</p>' : ''}
+  <section class="summary">${[
+    ['통계에 동의한 활성 사용자', 'activeUsers'],
+    ['앱을 켠 횟수', 'sessions'],
+    ['한 번에 머문 시간', 'averageSessionDuration'],
+  ]
+    .map(
+      ([label, key]) =>
+        `<div>${label}<b>${key === 'averageSessionDuration' ? duration(u[key]) : num(u[key])}</b>이전 ${s.days}일 대비 ${comparison(key)}</div>`,
+    )
+    .join('')}</section>
+  <section class="block"><h2>방을 만들고 다시 하기까지</h2><div class="stages">${stages.map(([label, n, ratio, hint]) => `<div>${label}<strong>${num(n)}</strong>${ratio == null ? '' : meter([ratio])}<small>${hint}${ratio == null ? '' : ' · ' + pct(ratio)}</small></div>`).join('')}</div>
+  ${
+    r.failures?.length
+      ? `<details><summary>방 생성·입장 실패 사유</summary>${table(
+          ['구분', '사유', '횟수'],
+          r.failures.map((x) => [esc(x.action), esc(x.reason), num(x.count)]),
+        )}</details>`
+      : ''
+  }</section>
+  <section class="block"><h2>게임별 비교</h2>${table(
+    [
+      '게임',
+      '시작',
+      '정상 종료',
+      '중도 종료',
+      '정상 종료율',
+      '중도 종료율',
+      '평균 시간',
+      '평균 인원',
+      '다시 하기',
+      '선택률',
+      '성공률',
+    ],
+    entries.map(([id, g]) => [
+      title(id),
+      num(g.starts),
+      num(g.completed),
+      num(g.abandoned),
+      pct(g.normalEndRate),
+      pct(g.abandonRate),
+      duration(g.averageDuration),
+      num(g.averagePlayers, '명'),
+      num(g.replaySelections),
+      pct(g.replaySelectionRate),
+      pct(g.replaySuccessRate),
+    ]),
+  )}</section>
+  <div class="split block"><section><h2>튜토리얼과 룰북</h2>${table(
+    ['게임', '자동 실행 완료', '다시 보기 완료', '건너뛰기', '룰북', '휴대폰 비중'],
+    entries.map(([id, g]) => [
+      title(id),
+      pct(tutorial(id, 'automatic').completionRate),
+      pct(tutorial(id, 'manual').completionRate),
+      num(tutorial(id, 'automatic').skipped + tutorial(id, 'manual').skipped),
+      num(g.rulebookViews),
+      pct(g.phoneRulebookRate),
+    ]),
+  )}
+  <details><summary>튜토리얼 상세</summary>${table(
+    ['게임', '실행 방식', '시작', '완료', '건너뛰기'],
+    c.tutorials.map((t) => [
+      title(t.gameId),
+      t.source === 'automatic' ? '자동' : '다시 보기',
+      num(t.starts),
+      num(t.completed),
+      num(t.skipped),
+    ]),
+  )}</details></section>
+  <section><h2>기기와 입장 방법</h2>${[
+    distributions.deviceCategory,
+    distributions.operatingSystem,
+    distributions.appVersion.map((x) => ({ ...x, label: '앱 ' + x.label })),
+    [
+      { label: 'QR 입장', share: r.qrRate },
+      { label: '코드 입력', share: r.codeRate },
+    ],
+  ]
+    .map(
+      (items) =>
+        `<div class="distribution">${items
+          .slice(0, 2)
+          .map(
+            (x) =>
+              `<span>${esc({ mobile: '휴대폰', tablet: '태블릿' }[x.label] || x.label)} ${pct(x.share)}</span>`,
+          )
+          .join('')}${meter(items.slice(0, 2).map((x) => x.share))}</div>`,
+    )
+    .join('')}
+  <details><summary>기기·버전 전체 보기</summary>${Object.values(distributions)
+    .map((items) =>
+      table(
+        ['종류', '활성 사용자', '비율'],
+        items.map((x) => [esc(x.label), num(x.users), pct(x.share)]),
+      ),
+    )
+    .join('')}</details></section></div>
+  <p class="muted">조회 ${stamp(d.fetchedAt)} · ${esc(d.warnings?.join(' '))}</p>`
+  );
 }

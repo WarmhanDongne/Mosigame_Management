@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  annual, normalize, changes, validate, command, parsePeriod, formatPeriod, missing,
+} from '../site/js/model.js';
+import { messagePreview } from '../site/js/messages.js';
+
+function draft() {
+  const base = {
+    notice: normalize('notice', null),
+    maintenance: normalize('maintenance', null),
+    themes: normalize('themes', null),
+    games: normalize('games', [{ id: 'liars_poker' }, { id: 'final_call' }]),
+  };
+  return { base, edit: structuredClone(base), errors: {}, conflicts: new Set(), revision: 3 };
+}
+
+test('점검 시간만 바꿨을 때 공지와 다른 설정을 보내지 않는다', () => {
+  const s = draft();
+  s.periodDirty = true;
+  s.period = { date: '2026-12-29', from: '01:00', to: '04:00' };
+  s.edit.maintenance.maintenancePeriod = formatPeriod(s.period);
+  assert.deepEqual(parsePeriod(s.edit.maintenance.maintenancePeriod), s.period);
+  assert.deepEqual(changes(s).map(c => c.key), ['maintenance']);
+  validate(s, ['maintenance']);
+  assert.equal(command(s, 'maintenance')[1].kind, 'maintenance');
+  s.period.to = '00:10';
+  assert.throws(() => validate(s, ['maintenance']), /점검 날짜/);
+});
+
+test('게임 설정은 수정한 게임과 원래 표시 상태만 함께 보낸다', () => {
+  const s = draft();
+  assert.deepEqual(changes(s), []);
+  s.edit.games.find(g => g.id === 'final_call').enabled = false;
+  assert.deepEqual(command(s, 'games'), ['updateOperationsGameVisibility', { changes: [{
+    id: 'final_call', enabled: false, storeVisible: false, expected: {enabled: true, storeVisible: false},
+  }] }]);
+  s.conflicts.add('games');
+  assert.throws(() => validate(s, ['games']), /서버 변경/);
+});
+
+test('새해 기간은 전년 12월부터 계산하며 테마 저장에 원래 버전을 포함한다', () => {
+  const s = draft();
+  assert.deepEqual(annual('new-year', 2027), { year: 2027, startDate: '2026-12-29', endDate: '2027-01-04' });
+  s.edit.themes['new-year'].enabled = true;
+  validate(s, ['themes']);
+  assert.equal(command(s, 'themes')[1].expectedRevision, 3);
+});
+
+test('연도 경계의 테마 중복, 잘못된 날짜와 31일 초과 기간을 차단한다', () => {
+  const s = draft();
+  s.edit.themes['new-year'].enabled = true;
+  const entry = s.edit.themes.christmas;
+  entry.enabled = true;
+  entry.override = { year: 2026, startDate: '2026-12-26', endDate: '2026-12-29' };
+  assert.throws(() => validate(s, ['themes']), /겹칩니다/);
+  entry.override.endDate = '2026-12-28';
+  validate(s, ['themes']);
+  entry.override.endDate = '2027-01-26';
+  assert.throws(() => validate(s, ['themes']), /31일/);
+  entry.override.endDate = '2027-02-30';
+  assert.throws(() => validate(s, ['themes']), /31일/);
+});
+
+test('네 언어를 모두 검사하고 미리보기의 HTML 문자를 이스케이프한다', () => {
+  const s = draft();
+  assert.equal(missing(s.edit.notice).length, 4);
+  s.edit.notice.localized.ko = { title: '<script>', body: '테스트' };
+  assert.throws(() => validate(s, ['notice']), /English/);
+  assert.match(messagePreview({...s, lang:'ko', route:'news'}), /&lt;script&gt;/);
+});

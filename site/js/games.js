@@ -1,90 +1,66 @@
-const freeIds = new Set(['liars_poker', 'final_call', 'holdem']);
-export const flags = game => ({enabled: game.enabled ?? true, storeVisible: game.storeVisible === true});
-const same = (a, b) => a.enabled === b.enabled && a.storeVisible === b.storeVisible;
-
-export class GameDraft {
-  rows = [];
-  edits = new Map();
-  receive(rows) { this.rows = rows; }
-  set(id, field, value) {
-    const row = this.rows.find(game => game.id === id);
-    if (!row) return;
-    const draft = this.edits.get(id) ?? {id, ...flags(row), expected: flags(row)};
-    draft[field] = value;
-    if (same(draft, draft.expected)) this.edits.delete(id);
-    else this.edits.set(id, draft);
-  }
-  get changes() { return [...this.edits.values()].map(value => structuredClone(value)); }
-  get conflicted() {
-    return this.changes.some(change => {
-      const row = this.rows.find(game => game.id === change.id);
-      return !row || !same(flags(row), change.expected);
-    });
-  }
-}
-
-export function createGamesPanel(root, {save, confirm = message => window.confirm(message)}) {
-  let draft = new GameDraft(), generation = 0, phase = 'locked', saving = false, environment = 'test';
-  const el = (tag, text, className) => {
-    const node = document.createElement(tag);
-    if (text != null) node.textContent = text;
-    if (className) node.className = className;
-    return node;
-  };
-  const title = el('h2', '게임');
-  const panel = el('div', null, 'content-panel');
-  const message = el('p', '로그인 후 확인할 수 있습니다.', 'help');
-  message.setAttribute('role', 'status');
-  const tableWrap = el('div', null, 'table-scroll');
-  const table = el('table'), head = el('thead'), heading = el('tr'), body = el('tbody');
-  ['게임', '문서 ID', '플레이', '상점 진열', '구분', '최소 버전'].forEach(label => {
-    const cell = el('th', label); cell.scope = 'col'; heading.append(cell);
+import { esc, button, sw, cover, segment, table, pct, num, duration, meter, row } from './ui.js';
+import { flags, nameOf } from './model.js';
+export function games(s) {
+  const list = s.edit.games ?? [],
+    on = list.filter((g) => flags(g).enabled).length;
+  const filtered = list.filter((g) => s.filter === 'all' || flags(g).enabled === (s.filter === 'on'));
+  const active = filtered.find((g) => g.id === s.game) || filtered[0];
+  const report = s.metrics[7],
+    week = report?.data?.current;
+  const rows = filtered.map((g) => {
+    const f = flags(g),
+      name = nameOf(g),
+      stats = week?.games[g.id];
+    const free = ['liars_poker', 'final_call', 'holdem'].includes(g.id) || g.accessType !== 'paid';
+    return [
+      button(
+        'game',
+        g.id,
+        cover(g.id) + esc(name),
+        `class="game ${f.enabled ? '' : 'off'}" aria-pressed="${active === g}"`,
+      ),
+      sw(g.id, name + ' 플레이', f.enabled, 'visibility', 'enabled'),
+      sw(g.id, name + ' 상점 진열', f.storeVisible, 'visibility', 'storeVisible'),
+      free ? '무료' : '유료',
+      num(stats?.starts),
+      pct(stats?.normalEndRate),
+    ];
   });
-  head.append(heading); table.append(head, body); tableWrap.append(table);
-  const actions = el('div', null, 'actions');
-  const discard = el('button', '변경 취소', 'secondary'), submit = el('button', '게임 설정 저장', 'primary');
-  discard.type = submit.type = 'button'; actions.append(discard, submit);
-  panel.append(message, tableWrap, actions); root.replaceChildren(title, panel);
-  function render() {
-    const editable = phase === 'ready' && !saving;
-    discard.disabled = !editable || !draft.edits.size;
-    submit.disabled = !editable || !draft.edits.size || draft.conflicted;
-    submit.textContent = saving ? '저장 중…' : '게임 설정 저장';
-    body.replaceChildren(...draft.rows.map(game => {
-      const row = el('tr'), name = game.localizedNames?.ko || game.name || game.id;
-      const titleCell = el('th', name); titleCell.scope = 'row'; row.append(titleCell, el('td', game.id, 'document-id'));
-      for (const [field, label] of [['enabled', '플레이'], ['storeVisible', '상점 진열']]) {
-        const cell = el('td'), input = el('input'); input.type = 'checkbox'; input.className = 'switch';
-        input.setAttribute('aria-label', `${name} ${label}`);
-        input.checked = (draft.edits.get(game.id) ?? flags(game))[field]; input.disabled = !editable;
-        input.onchange = () => { draft.set(game.id, field, input.checked); message.textContent = draft.conflicted ? '다른 운영자의 변경이 있습니다. 변경 취소 후 다시 설정하세요.' : `${draft.edits.size}개 게임 변경 · 저장하면 앱에 반영됩니다.`; render(); };
-        cell.append(input); row.append(cell);
-      }
-      const free = freeIds.has(game.id) || game.accessType !== 'paid';
-      const type = el('td'); type.append(el('span', free ? '무료' : '유료', `badge ${free ? '' : 'accent'}`));
-      row.append(type, el('td', game.minAppVersion || '—')); return row;
-    }));
-  }
-  discard.onclick = () => { draft.edits.clear(); message.textContent = '최신 게임 설정으로 되돌렸습니다.'; render(); };
-  submit.onclick = async () => {
-    if (submit.disabled || !draft.edits.size) return;
-    const changes = draft.changes, request = generation;
-    if (!confirm(`${environment === 'production' ? '모시겜 본 서버' : 'TEST 서버'}의 ${changes.length}개 게임 표시 설정을 저장할까요? 플레이와 상점 진열에 반영됩니다.`)) return;
-    saving = true; message.textContent = '게임 설정을 저장하는 중입니다…'; render();
-    try {
-      await save({changes});
-      if (request !== generation) return;
-      draft.edits.clear(); message.textContent = `${changes.length}개 게임 설정을 저장했습니다.`;
-    } catch (error) {
-      if (request !== generation) return;
-      message.textContent = String(error.code).includes('not-found') ? '게임 또는 저장 함수를 찾지 못했습니다. 함수 배포 상태와 게임 목록을 확인하세요.' : `저장하지 못했습니다: ${error.message ?? error}`;
-    } finally { if (request === generation) { saving = false; render(); } }
-  };
-  render();
-  return {
-    reset(env, allowed) { generation++; environment = env; saving = false; phase = allowed ? 'loading' : 'locked'; draft = new GameDraft(); message.textContent = allowed ? '게임 목록을 불러오는 중입니다…' : '로그인 후 확인할 수 있습니다.'; render(); },
-    receive(rows) { phase = 'ready'; draft.receive([...rows].sort((a,b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id))); message.textContent = draft.conflicted ? '다른 운영자의 변경이 있습니다. 변경 취소 후 다시 설정하세요.' : rows.length ? '' : '등록된 게임이 없습니다.'; render(); },
-    fail(error) { phase = 'error'; message.textContent = `게임 목록을 읽지 못했습니다: ${error.message ?? error}`; render(); },
-    get dirty() { return draft.edits.size > 0; },
-  };
+  return `<div class="line"><h1>게임</h1>${segment(
+    'filter',
+    [
+      ['all', '전체 ' + list.length],
+      ['on', '플레이 중 ' + on],
+      ['off', '꺼짐 ' + (list.length - on)],
+    ],
+    s.filter,
+  )}</div>
+    <div class="split games"><section>${table(['게임', '플레이', '상점 진열', '구분', '7일 시작', '정상 종료율'], rows)}${rows.length ? '' : s.edit.games ? '해당하는 게임이 없습니다.' : '목록을 불러오는 중입니다…'}</section>
+    ${active ? detail(active, week, report) : ''}</div>`;
+}
+function detail(g, week, report) {
+  const info = week?.games[g.id];
+  const header = `<div class="identity">${cover(g.id)}<div><h2>${esc(nameOf(g))}</h2>${esc(g.id)}<br>최소 버전 ${esc(g.minAppVersion || '없음')}</div></div>`;
+  if (!info)
+    return `<aside>${header}<p>${esc(report?.error || (report?.data?.warnings?.[0] && !week && report.data.warnings[0]) || (report?.loading ? '통계를 불러오는 중입니다…' : '이 게임은 최근 7일 집계 자료가 없습니다.'))}</p></aside>`;
+  const count = Math.max(info.starts, info.completed + info.abandoned, 1);
+  const facts = [
+    ['한 판 평균 시간', duration(info.averageDuration)],
+    ['한 판 평균 인원', num(info.averagePlayers, '명')],
+    ['다시 하기', num(info.replaySelections, '번')],
+    [
+      '튜토리얼 끝까지 본 비율',
+      pct(week.tutorials.find((t) => t.gameId === g.id && t.source === 'automatic')?.completionRate),
+    ],
+    ['룰북 열람', num(info.rulebookViews, '번')],
+  ];
+  return `<aside>${header}<h3>시작한 판은 어떻게 끝났나</h3>${meter([info.completed / count, info.abandoned / count])}
+    ${[
+      ['끝까지 했어요', info.completed],
+      ['도중에 끝났어요', info.abandoned],
+      ['종료 기록 없음', Math.max(0, info.starts - info.completed - info.abandoned)],
+    ]
+      .map(([k, n]) => `<div class="legend">${k}<b>${num(n, '판')}</b></div>`)
+      .join('')}
+    <div class="facts">${facts.map(([k, v]) => row(k, `<b>${v}</b>`)).join('')}</div></aside>`;
 }
