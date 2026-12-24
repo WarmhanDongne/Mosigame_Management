@@ -15,7 +15,7 @@ import { messagePreview, timeline } from './messages.js';
 import { view, saveBar, dialogContent, envTitle } from './views.js';
 
 const $ = (selector) => document.querySelector(selector);
-const routes = ['now', 'games', 'news', 'push', 'history', 'automatic', 'plan', 'stats'];
+const routes = ['now', 'games', 'shop', 'news', 'push', 'history', 'automatic', 'plan', 'stats'];
 const storageKey = 'mosigameOperationsEnvironment';
 function blank(env) {
   return {
@@ -28,6 +28,8 @@ function blank(env) {
     metrics: {},
     days: 7,
     filter: 'all',
+    shopKind: 'games',
+    shopPick: {},
     theme: 'christmas',
     lang: 'ko',
     push: structuredClone(defaults.alert),
@@ -407,6 +409,12 @@ export function startOperationsConsole(sdk, { initialPanel, loadUsage } = {}) {
         break;
       case 'game':
         s.game = key;
+        break;
+      case 'shop-kind':
+        s.shopKind = key;
+        break;
+      case 'shop-pick':
+        s.shopPick[s.shopKind] = key;
         break;
       case 'lang':
         s.lang = key;

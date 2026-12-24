@@ -6,6 +6,9 @@ export const flags = ({ enabled, storeVisible }) => ({
   enabled: enabled ?? true,
   storeVisible: storeVisible === true,
 });
+// 앱의 bundledFreeGameIds와 같은 기준이다.
+export const isFree = (g) =>
+  ['liars_poker', 'final_call', 'holdem'].includes(g.id) || g.accessType !== 'paid';
 export const today = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 export const day = (d) => Date.parse(d) / 86400000;
 export const md = (d) => (d ? Number(d.slice(5, 7)) + '월 ' + Number(d.slice(8)) + '일' : '미정');

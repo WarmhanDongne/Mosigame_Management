@@ -1,5 +1,5 @@
 import { esc, button, sw, cover, segment, table, pct, num, duration, meter, row } from './ui.js';
-import { flags, nameOf } from './model.js';
+import { flags, isFree, nameOf } from './model.js';
 export function games(s) {
   const list = s.edit.games ?? [],
     on = list.filter((g) => flags(g).enabled).length;
@@ -11,7 +11,6 @@ export function games(s) {
     const f = flags(g),
       name = nameOf(g),
       stats = week?.games[g.id];
-    const free = ['liars_poker', 'final_call', 'holdem'].includes(g.id) || g.accessType !== 'paid';
     return [
       button(
         'game',
@@ -21,7 +20,7 @@ export function games(s) {
       ),
       sw(g.id, name + ' 플레이', f.enabled, 'visibility', 'enabled'),
       sw(g.id, name + ' 상점 진열', f.storeVisible, 'visibility', 'storeVisible'),
-      free ? '무료' : '유료',
+      isFree(g) ? '무료' : '미정',
       num(stats?.starts),
       pct(stats?.normalEndRate),
     ];
@@ -35,7 +34,7 @@ export function games(s) {
     ],
     s.filter,
   )}</div>
-    <div class="split games"><section>${table(['게임', '플레이', '상점 진열', '구분', '7일 시작', '정상 종료율'], rows)}${rows.length ? '' : s.edit.games ? '해당하는 게임이 없습니다.' : '목록을 불러오는 중입니다…'}</section>
+    <div class="split games"><section>${table(['게임', '플레이', '상점 진열', '가격', '7일 시작', '정상 종료율'], rows)}${rows.length ? '' : s.edit.games ? '해당하는 게임이 없습니다.' : '목록을 불러오는 중입니다…'}</section>
     ${active ? detail(active, week, report) : ''}</div>`;
 }
 function detail(g, week, report) {

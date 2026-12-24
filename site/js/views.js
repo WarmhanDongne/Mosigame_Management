@@ -3,6 +3,7 @@ import { esc, button, sw, segment, row, stamp, cover, icon, num } from './ui.js'
 import { themes, today, md, schedule, changes, flags } from './model.js';
 import { week, stats } from './usage.js';
 import { games } from './games.js';
+import { shop } from './shop.js';
 import { news, plan, rejected } from './messages.js';
 
 export const envTitle = (s) => (s.env === 'test' ? '테스트 서버' : '본 서버');
@@ -123,6 +124,7 @@ export function view(s, preview) {
   const menu = [
     ['now', '지금 상태'],
     ['games', '게임'],
+    ['shop', '상점'],
     ['news', '소식'],
     ['plan', '일정'],
     ['stats', '통계'],
@@ -151,7 +153,7 @@ export function view(s, preview) {
     .map(([key, msg]) => `<p role="alert" class="invalid">${names[key]} 조회 실패 · ${esc(msg)}</p>`)
     .join('')}
   ${s.conflicts.size && !s.busy ? '<p class="warn">다른 운영자가 설정을 변경했습니다. 되돌리기를 눌러 최신 상태를 확인하세요.</p>' : ''}
-  ${{ now, games, news, plan, stats }[page](s, envTitle(s))}
+  ${{ now, games, shop, news, plan, stats }[page](s, envTitle(s))}
   <div id="save-area">${saveBar(s)}</div></main>${s.busy ? '<div class="pending" role="status">요청 처리 중…</div>' : ''}`
     }</div>`
   );

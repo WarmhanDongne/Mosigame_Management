@@ -681,6 +681,222 @@ aside {
   margin-top: 26px;
 }
 
+.shop-line h1,
+.shop-line .segment {
+  margin: 0;
+}
+.shop-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-top: 30px;
+}
+.shop-group:first-child {
+  margin-top: 0;
+}
+.shop .game small {
+  font-weight: 400;
+}
+.shop table {
+  table-layout: fixed;
+}
+.shop thead th:first-child {
+  width: 60%;
+}
+.shop tbody th {
+  white-space: normal;
+}
+.characters .cover {
+  border-radius: 50%;
+}
+.shop-note {
+  margin-top: 18px;
+}
+.games aside.storefront {
+  background: var(--soft);
+}
+.games .storefront p {
+  background: none;
+  padding: 0;
+  margin: 2px 0 16px;
+}
+.storefront .tablet,
+.storefront .phone {
+  background: linear-gradient(#f8f6ff, #eae5fc);
+}
+.storefront .tablet {
+  margin-bottom: 20px;
+}
+.storefront .phone {
+  width: 264px;
+  max-width: 100%;
+  margin: auto;
+  border-width: 7px;
+  border-radius: 36px;
+}
+.storefront .tablet > div,
+.storefront .phone > div {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1194/800;
+  overflow: hidden;
+}
+.storefront .phone > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.wall {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+}
+.phone .wall {
+  position: relative;
+  flex: none;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 75cqw;
+  margin-top: 2cqw;
+  overflow: hidden;
+}
+.cell {
+  position: absolute;
+  left: calc(var(--size) / -2);
+  top: calc(var(--size) / -2);
+  width: var(--size);
+  height: var(--size);
+  border-radius: calc(var(--size) / 8);
+  overflow: hidden;
+  background: #ffffffe0;
+  box-shadow: 0 1cqw 3cqw #5b47e01f;
+}
+.phone .cell {
+  left: calc(50% - var(--size) / 2);
+  top: calc(50% - var(--size) / 2);
+}
+.cell.on {
+  box-shadow:
+    0 0 0 0.9cqw white,
+    0 0 0 1.8cqw var(--key);
+}
+.storefront .cover {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.storefront .shop-title {
+  position: absolute;
+  left: 3cqw;
+  top: 3cqw;
+  font-size: 3.6cqw;
+  line-height: 1.3;
+}
+.phone .shop-title {
+  position: static;
+  width: 90cqw;
+  margin-top: 11cqw;
+  font-size: 6.7cqw;
+}
+.shop-tabs {
+  display: flex;
+  width: 90cqw;
+  margin-top: 3cqw;
+  padding: 1cqw;
+  border-radius: 4.6cqw;
+  background: white;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 4.1cqw;
+  line-height: 11cqw;
+  text-align: center;
+}
+.shop-tabs span {
+  flex: 1;
+  border-radius: 3.6cqw;
+}
+.shop-tabs .on {
+  background: var(--key);
+  color: white;
+}
+.storefront h3 {
+  margin: 2cqw 0 0;
+  font: 400 8.7cqw/1.2 var(--title);
+}
+.phone small {
+  font-size: 3.8cqw;
+}
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, 13cqw);
+  gap: 3cqw 6cqw;
+  margin-top: 4cqw;
+}
+.thumbs span {
+  aspect-ratio: 1;
+  border-radius: 3.6cqw;
+  overflow: hidden;
+  box-shadow: 0 0 0 0.5cqw white;
+}
+.characters .thumbs span {
+  border-radius: 50%;
+}
+.thumbs .on {
+  box-shadow:
+    0 0 0 0.7cqw white,
+    0 0 0 1.5cqw var(--key);
+}
+.shop-buy {
+  position: absolute;
+  right: 2.4cqw;
+  bottom: 2.4cqw;
+  display: flex;
+  align-items: center;
+  gap: 2.6cqw;
+  padding: 1.4cqw 1.4cqw 1.4cqw 3cqw;
+  border-radius: 3cqw;
+  background: #fffffff2;
+  box-shadow: 0 1.4cqw 3.4cqw #5b47e02e;
+  font-size: 2.4cqw;
+  line-height: 1.35;
+  text-align: right;
+}
+.shop-buy b {
+  display: block;
+  color: var(--accent);
+  font-size: 3.5cqw;
+  font-weight: 900;
+}
+.shop-buy i {
+  padding: 1.6cqw 3.6cqw;
+  border-radius: 2.2cqw;
+  background: #6f6a86;
+  color: white;
+  font-style: normal;
+  font-weight: 900;
+  font-size: 2.8cqw;
+}
+.shop-buy .open {
+  background: var(--key);
+}
+.phone .shop-buy {
+  left: 5cqw;
+  right: 5cqw;
+  bottom: 5cqw;
+  justify-content: space-between;
+  padding: 3cqw 3cqw 3cqw 5cqw;
+  border-radius: 6.6cqw;
+}
+.phone .shop-buy b {
+  font-size: 4.9cqw;
+}
+.phone .shop-buy i {
+  padding: 3.2cqw 6cqw;
+  border-radius: 4.6cqw;
+  font-size: 4.6cqw;
+}
 .channels {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));

@@ -4,6 +4,7 @@ import {
   annual, normalize, changes, validate, command, parsePeriod, formatPeriod, missing,
 } from '../site/js/model.js';
 import { messagePreview } from '../site/js/messages.js';
+import { shop } from '../site/js/shop.js';
 
 function draft() {
   const base = {
@@ -68,4 +69,23 @@ test('네 언어를 모두 검사하고 미리보기의 HTML 문자를 이스케
   s.edit.notice.localized.ko = { title: '<script>', body: '테스트' };
   assert.throws(() => validate(s, ['notice']), /English/);
   assert.match(messagePreview({...s, lang:'ko', route:'news'}), /&lt;script&gt;/);
+});
+
+test('상점은 진열한 게임을 앱과 같은 순서로 보이고 진열 변경만 저장한다', () => {
+  const s = { ...draft(), shopKind: 'games', shopPick: {} };
+  s.base.games = normalize('games', [
+    { id: 'mafia', order: 2, accessType: 'paid', storeVisible: true },
+    { id: 'eleven', order: 1, accessType: 'paid', storeVisible: true, name: '<b>' },
+    { id: 'holdem', order: 0 },
+  ]);
+  s.edit.games = structuredClone(s.base.games);
+  const html = shop(s);
+  assert.match(html, /진열 중 2[\s\S]*data-key="eleven"[\s\S]*data-key="mafia"[\s\S]*진열 안 함 1[\s\S]*data-key="holdem"/);
+  assert.match(html, /&lt;b&gt;/);
+  s.edit.games.find(g => g.id === 'mafia').storeVisible = false;
+  assert.deepEqual(changes(s), [{ key: 'games', label: 'mafia 상점 진열', value: '끄기' }]);
+  assert.equal(command(s, 'games')[0], 'updateOperationsGameVisibility');
+  assert.match(shop({ ...s, shopPick: { games: 'mafia' } }), /진열하지 않아/);
+  assert.match(shop({ ...s, edit: {} }), /불러오는 중/);
+  assert.doesNotMatch(shop({ ...s, shopKind: 'characters' }), /role="switch"/);
 });

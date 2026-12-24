@@ -66,5 +66,5 @@ const covers = [
   'strategy_yut_edition',
 ];
 export function cover(id) {
-  return `<img class="cover" alt="" src="../assets/${covers.includes(id) ? 'covers/' + id + (id.includes('yut') ? '.png' : '.webp') : 'logo.svg'}">`;
+  return `<img class="cover" alt="" src="../assets/${covers.includes(id) ? 'covers/' + id + (id.startsWith('strategy') ? '.png' : '.webp') : 'logo.svg'}">`;
 }
