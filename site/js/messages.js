@@ -128,7 +128,7 @@ export function timeline(s) {
     months += `<span style="left:${x(cursor)}%">${i === 0 || cursor.slice(5, 7) === '01' ? cursor.slice(2, 4) + '.' : ''}${+cursor.slice(5, 7)}월</span>`;
     cursor = next;
   }
-  return `<div class="scroll"><div class="timeline" style="min-width:${Math.max(900, (+end.slice(0, 4) - +start.slice(0, 4)) * 12 * 58 + (+end.slice(5, 7) - +start.slice(5, 7)) * 58 + 300)}px"><div class="months">${months}</div>
+  return `<div class="scroll"><div class="timeline" style="--rows:${items.length};min-width:${Math.max(900, (+end.slice(0, 4) - +start.slice(0, 4)) * 12 * 58 + (+end.slice(5, 7) - +start.slice(5, 7)) * 58 + 300)}px"><div class="months">${months}</div>
     ${items
       .map(({ id, title, startDate: a, endDate: b }) => {
         const mt = id === 'maintenance',

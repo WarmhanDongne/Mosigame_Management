@@ -1,5 +1,5 @@
 import { esc, button, segment, row, table, pct, num, duration, stamp, meter } from './ui.js';
-import { nameOf } from './model.js';
+import { nameOf, today } from './model.js';
 const gameNames = { final_call: '파이널콜', liars_poker: '라이어스', russian_roulette: '러시안 룰렛' };
 const count = (value) =>
   value == null ? '—' : new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 }).format(value);
@@ -10,6 +10,97 @@ export function change(current, previous, rate = false) {
   if (rate) return `${current >= previous ? '+' : ''}${count((current - previous) * 100)}%p`;
   if (previous === 0) return current === 0 ? '변화 없음' : '이전 기간 0 · 증감률 계산 불가';
   return `${current >= previous ? '+' : ''}${count(((current - previous) / previous) * 100)}%`;
+}
+
+const serverKeys = ['starts', 'completed', 'abandoned', 'players', 'durationSeconds'];
+/**
+ * 서버가 센 하루 합계(gameStatsDaily)를 조회 기간으로 묶는다. 기간은 Analytics와 같은 완료된
+ * 한국 날짜이고, 오늘 값은 따로 보여 준다.
+ */
+export function serverUsage(rows, days, now = today()) {
+  const before = (n) => new Date(Date.parse(now) - n * 86400000).toISOString().slice(0, 10);
+  const collect = (from, to) => {
+    const games = {},
+      total = {};
+    for (const { date, games: byGame } of rows) {
+      if (date < from || date > to) continue;
+      for (const [id, counts] of Object.entries(byGame ?? {}))
+        for (const key of serverKeys) {
+          const n = Number(counts?.[key]) || 0;
+          games[id] ??= {};
+          games[id][key] = (games[id][key] ?? 0) + n;
+          total[key] = (total[key] ?? 0) + n;
+        }
+    }
+    const derive = (item) => {
+      const x = Object.fromEntries(serverKeys.map((key) => [key, item?.[key] ?? 0]));
+      const ended = x.completed + x.abandoned;
+      return {
+        ...x,
+        normalEndRate: x.starts ? x.completed / x.starts : null,
+        averageDuration: ended ? x.durationSeconds / ended : null,
+        averagePlayers: x.starts ? x.players / x.starts : null,
+      };
+    };
+    return { total: derive(total), game: (id) => derive(games[id]), ids: Object.keys(games) };
+  };
+  return {
+    today: collect(now, now),
+    current: collect(before(days), before(1)),
+    previous: collect(before(days * 2), before(days + 1)),
+    period: { startDate: before(days), endDate: before(1) },
+  };
+}
+function server(s) {
+  const section = (body) =>
+    `<section class="block"><h2>모든 판 · 서버가 센 값</h2><p>통계 동의와 상관없이 시작한 판을 모두 셉니다. 진행 중에 방을 닫거나 새로 시작하면 중도 종료예요.</p>${body}</section>`;
+  if (s.errors.daily)
+    return section(
+      `<p class="warn">${
+        s.errors.daily.includes('permission')
+          ? '이 서버에는 아직 판 수 집계가 준비되지 않았어요. 서버 규칙과 함수를 배포하면 보입니다.'
+          : '판 수를 불러오지 못했어요. ' + esc(s.errors.daily)
+      }</p>`,
+    );
+  if (!s.daily) return section('<p>판 수를 불러오는 중입니다…</p>');
+  if (!s.daily.length) return section('<p>아직 서버가 센 판이 없습니다. 게임을 시작하면 바로 보여요.</p>');
+  const { today: now, current, previous, period } = serverUsage(s.daily, s.days);
+  const consented = s.metrics[s.days]?.data?.current;
+  const share = (starts, all) => (starts == null || !all ? null : starts / all);
+  const t = current.total,
+    p = previous.total;
+  const shared = share(consented?.summary?.gameStarts, t.starts);
+  const stages = [
+    ['오늘 시작', now.total.starts, null, '지금까지'],
+    ['시작한 판', t.starts, null, `이전 ${s.days}일 대비 ${change(t.starts, p.starts)}`],
+    ['끝까지 한 판', t.completed, t.normalEndRate, `시작 대비 · ${pct(t.normalEndRate)}`],
+    ['중도 종료', t.abandoned, null, `이전 ${s.days}일 대비 ${change(t.abandoned, p.abandoned)}`],
+    ['통계에 동의한 판', consented?.summary?.gameStarts, shared, `시작 대비 · ${pct(shared)}`],
+  ];
+  const catalog = s.edit.games ?? [];
+  const ids = [...new Set([...catalog.map((g) => g.id), ...now.ids, ...current.ids])];
+  return section(
+    `<div class="stages">${stages.map(([label, n, ratio, hint]) => `<div>${label}<strong>${num(n)}</strong>${ratio == null ? '' : meter([ratio])}<small>${hint}</small></div>`).join('')}</div>
+  <h3>게임별 판 수</h3>${table(
+    ['게임', '오늘 시작', '시작', '이전 대비', '끝까지', '중도 종료', '정상 종료율', '평균 시간', '평균 인원', '동의한 판 비율'],
+    ids.map((id) => {
+      const g = current.game(id);
+      return [
+        esc(nameOf(catalog.find((x) => x.id === id) ?? { id, name: gameNames[id] })),
+        num(now.game(id).starts),
+        num(g.starts),
+        change(g.starts, previous.game(id).starts),
+        num(g.completed),
+        num(g.abandoned),
+        pct(g.normalEndRate),
+        duration(g.averageDuration),
+        num(g.averagePlayers, '명'),
+        pct(share(consented?.games?.[id]?.starts, g.starts)),
+      ];
+    }),
+  )}
+  <p class="muted">${period.startDate} ~ ${period.endDate} · KST · 오늘 시작만 지금까지의 값입니다.</p>`,
+  );
 }
 
 export function week(s) {
@@ -46,7 +137,7 @@ export function stats(s) {
       [30, '최근 30일'],
     ],
     s.days,
-  )}${button('refresh', '', '새로고침', report?.loading ? 'disabled' : '')}</div>`;
+  )}${button('refresh', '', '새로고침', report?.loading ? 'disabled' : '')}</div>${server(s)}`;
   if (!c)
     return (
       top +
@@ -68,14 +159,14 @@ export function stats(s) {
   const stages = [
     ['방 만들기', r.create.success, r.create.successRate, num(r.create.attempts, '번 시도')],
     ['방 입장', r.join.success, r.join.successRate, num(r.join.attempts, '번 시도')],
-    ['게임 시작', u.gameStarts, null, '전체 게임'],
+    ['게임 시작', u.gameStarts, null, '동의한 판'],
     ['끝까지 플레이', completed, u.normalEndRate, '시작 대비'],
     ['다시 하기', u.replaySelections, completed ? u.replaySelections / completed : null, '종료 대비'],
   ];
   const comparison = (key) => change(u[key], d.previous?.summary?.[key]);
   return (
     top +
-    `${d.status === 'empty' ? '<p>선택한 기간에 수집된 데이터가 없습니다.</p>' : ''}
+    `<section class="block"><h2>통계에 동의한 기기</h2>${d.status === 'empty' ? '<p>선택한 기간에 수집된 데이터가 없습니다.</p>' : ''}</section>
   <section class="summary">${[
     ['통계에 동의한 활성 사용자', 'activeUsers'],
     ['앱을 켠 횟수', 'sessions'],

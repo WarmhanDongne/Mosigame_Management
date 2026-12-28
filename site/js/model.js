@@ -1,5 +1,26 @@
 import { defaults, locales } from './config.js';
-export const themes = { halloween: '할로윈', christmas: '크리스마스', 'new-year': '새해' };
+export const themes = {
+  halloween: '할로윈',
+  christmas: '크리스마스',
+  'new-year': '새해',
+  seollal: '설날',
+  spring: '벚꽃 봄',
+  chuseok: '추석',
+};
+// 나중에 더한 테마다. 아직 모르는 서버가 있어 쓰지 않을 때는 보내지 않는다.
+const addedThemes = ['seollal', 'spring', 'chuseok'];
+const fixedDates = { halloween: '10-31', christmas: '12-25', 'new-year': '01-01', spring: '04-05' };
+// 음력 명절의 양력 날짜(한국)다. 앱·서버와 같은 표이고, 표에 없는 해는 자동으로 켜지지 않는다.
+const lunarDates = {
+  seollal: {
+    2026: '02-17', 2027: '02-07', 2028: '01-27', 2029: '02-13', 2030: '02-03',
+    2031: '01-23', 2032: '02-11', 2033: '01-31', 2034: '02-19', 2035: '02-08',
+  },
+  chuseok: {
+    2026: '09-25', 2027: '09-15', 2028: '10-03', 2029: '09-22', 2030: '09-12',
+    2031: '10-01', 2032: '09-19', 2033: '09-08', 2034: '09-27', 2035: '09-16',
+  },
+};
 export const nameOf = (row) => row.localizedNames?.ko || row.name || row.id;
 export const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export const flags = ({ enabled, storeVisible }) => ({
@@ -13,15 +34,21 @@ export const today = () => new Date(Date.now() + 9 * 3600000).toISOString().slic
 export const day = (d) => Date.parse(d) / 86400000;
 export const md = (d) => (d ? Number(d.slice(5, 7)) + '월 ' + Number(d.slice(8)) + '일' : '미정');
 export function annual(id, year) {
-  const center = day(year + '-' + { halloween: '10-31', christmas: '12-25', 'new-year': '01-01' }[id]);
+  const fixed = fixedDates[id] ?? lunarDates[id]?.[year];
+  if (!fixed) return { year, startDate: '', endDate: '' };
+  const center = day(year + '-' + fixed);
   const date = (delta) => new Date((center + delta) * 86400000).toISOString().slice(0, 10);
   return { year, startDate: date(-3), endDate: date(3) };
 }
 export function season(id, entry) {
   const year = Number(today().slice(0, 4));
+  if (entry?.override) return entry.override;
+  // 설날·봄·추석은 진행 중이거나 다음에 올 날짜를 보여 준다.
+  if (addedThemes.includes(id))
+    return annual(id, year).endDate >= today() ? annual(id, year) : annual(id, year + 1);
   // 연말 행사를 10월부터 이듬해 1월까지 한 묶음으로 표시한다.
   const target = year - Number(today().slice(5, 7) === '01') + Number(id === 'new-year');
-  return entry?.override ?? annual(id, target);
+  return annual(id, target);
 }
 export function windowAt(id, entry, year) {
   return entry?.override?.year === year ? entry.override : annual(id, year);
@@ -170,6 +197,7 @@ function validateThemes(data) {
         .filter(([, entry]) => entry.enabled)
         .map(([id, entry]) => windowAt(id, entry, year)),
     )
+    .filter((w) => w.startDate)
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
   if (windows.some((w, i) => i > 0 && w.startDate <= windows[i - 1].endDate))
     throw Error('시즌 테마 기간이 서로 겹칩니다.');
@@ -183,7 +211,11 @@ export function command(s, key) {
     });
     return ['updateOperationsGameVisibility', { changes }];
   }
-  if (key === 'themes') return ['updateSeasonalThemes', { themes: data, expectedRevision: s.revision }];
+  if (key === 'themes') {
+    // 보내지 않은 새 테마는 서버가 꺼진 것으로 본다.
+    for (const id of addedThemes) if (!data[id].enabled && !data[id].override) delete data[id];
+    return ['updateSeasonalThemes', { themes: data, expectedRevision: s.revision }];
+  }
   if (!data.maintenancePeriod) delete data.maintenancePeriod;
   return ['updatePlatformAnnouncement', { kind: key, ...data }];
 }

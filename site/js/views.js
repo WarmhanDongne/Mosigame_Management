@@ -150,6 +150,8 @@ export function view(s, preview) {
   <div class="bar"><div class="wrap">${segment('env', servers, s.env)}<strong>${note(s)}</strong><div class="account">${esc(s.account)}${button('logout', '', '로그아웃', 'class="link"')}</div></div></div>
   <header><div class="wrap">${logo}<nav>${menu.map(([key, text]) => button('nav', key, text + (key === 'now' && s.base.maintenance?.active ? '<small>점검 중</small>' : ''), key === page ? 'aria-current="page"' : '')).join('')}</nav></div></header>
   <main>${Object.entries(s.errors)
+    // 판 수 집계 오류는 통계 화면에서만 안내한다.
+    .filter(([key]) => key !== 'daily')
     .map(([key, msg]) => `<p role="alert" class="invalid">${names[key]} 조회 실패 · ${esc(msg)}</p>`)
     .join('')}
   ${s.conflicts.size && !s.busy ? '<p class="warn">다른 운영자가 설정을 변경했습니다. 되돌리기를 눌러 최신 상태를 확인하세요.</p>' : ''}

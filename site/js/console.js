@@ -161,7 +161,7 @@ export function startOperationsConsole(sdk, { initialPanel, loadUsage } = {}) {
             if (session !== s) return;
             delete s.errors[key];
             const value = parse(snapshot);
-            if (['history', 'automatic'].includes(key)) s[key] = value;
+            if (['history', 'automatic', 'daily'].includes(key)) s[key] = value;
             else {
               const data = normalize(key, value);
               const revision = value?.revision ?? 0;
@@ -194,6 +194,12 @@ export function startOperationsConsole(sdk, { initialPanel, loadUsage } = {}) {
         sdk.orderBy('createdAt', 'desc'),
         sdk.limit(8),
       ),
+      rows,
+    );
+    // 통계는 비교 기간까지 60일과 오늘을 본다.
+    watch(
+      'daily',
+      sdk.query(sdk.collection(db, 'gameStatsDaily'), sdk.orderBy('date', 'desc'), sdk.limit(61)),
       rows,
     );
     load(7);

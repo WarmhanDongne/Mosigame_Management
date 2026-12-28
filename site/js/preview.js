@@ -45,7 +45,7 @@ function seed() {
     'appConfig/seasonalThemes': {
       revision: 0,
       themes: Object.fromEntries(
-        ['halloween', 'christmas', 'new-year'].map((id) => [
+        ['halloween', 'christmas', 'new-year', 'seollal', 'spring', 'chuseok'].map((id) => [
           id,
           { enabled: id !== 'halloween', override: null },
         ]),

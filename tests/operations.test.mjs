@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  annual, normalize, changes, validate, command, parsePeriod, formatPeriod, missing,
+  annual, normalize, changes, validate, command, parsePeriod, formatPeriod, missing, schedule, season, themes,
 } from '../site/js/model.js';
 import { messagePreview } from '../site/js/messages.js';
 import { shop } from '../site/js/shop.js';
@@ -88,4 +88,39 @@ test('상점은 진열한 게임을 앱과 같은 순서로 보이고 진열 변
   assert.match(shop({ ...s, shopPick: { games: 'mafia' } }), /진열하지 않아/);
   assert.match(shop({ ...s, edit: {} }), /불러오는 중/);
   assert.doesNotMatch(shop({ ...s, shopKind: 'characters' }), /role="switch"/);
+});
+
+test('설날·봄·추석은 해마다 맞는 날짜를 쓰고, 표에 없는 해는 비워 둔다', () => {
+  assert.deepEqual(annual('seollal', 2027), { year: 2027, startDate: '2027-02-04', endDate: '2027-02-10' });
+  assert.deepEqual(annual('spring', 2027), { year: 2027, startDate: '2027-04-02', endDate: '2027-04-08' });
+  assert.deepEqual(annual('chuseok', 2028), { year: 2028, startDate: '2028-09-30', endDate: '2028-10-06' });
+  assert.deepEqual(annual('chuseok', 2036), { year: 2036, startDate: '', endDate: '' });
+  const s = draft();
+  for (const id of Object.keys(themes)) s.edit.themes[id].enabled = true;
+  s.edit.themes.seollal.override = { year: 2036, startDate: '2036-01-25', endDate: '2036-01-31' };
+  validate(s, ['themes']);
+  assert.ok(schedule(s.edit.themes).every((item) => item.startDate));
+});
+
+test('다음에 올 행사를 보여 준다', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-28T03:00:00Z') });
+  assert.equal(season('seollal', null).startDate, '2027-02-04');
+  assert.equal(season('chuseok', null).startDate, '2027-09-12');
+  assert.equal(season('christmas', null).startDate, '2026-12-22');
+  t.mock.timers.setTime(Date.parse('2027-02-10T03:00:00Z'));
+  assert.equal(season('seollal', null).startDate, '2027-02-04');
+  t.mock.timers.setTime(Date.parse('2027-02-11T03:00:00Z'));
+  assert.equal(season('seollal', null).startDate, '2028-01-24');
+});
+
+test('쓰지 않는 새 테마는 보내지 않아 예전 서버에도 저장된다', () => {
+  const s = draft();
+  s.edit.themes.christmas.enabled = true;
+  assert.deepEqual(Object.keys(command(s, 'themes')[1].themes), ['halloween', 'christmas', 'new-year']);
+  s.edit.themes.spring.enabled = true;
+  s.edit.themes.chuseok.override = { year: 2027, startDate: '2027-09-10', endDate: '2027-09-18' };
+  assert.deepEqual(Object.keys(command(s, 'themes')[1].themes), [
+    'halloween', 'christmas', 'new-year', 'spring', 'chuseok',
+  ]);
+  assert.ok(s.edit.themes.seollal);
 });
