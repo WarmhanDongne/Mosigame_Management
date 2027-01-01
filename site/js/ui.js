@@ -45,13 +45,21 @@ export const stamp = (d) =>
     : '—';
 export const meter = (values) =>
   `<div class="meter">${values.map((n) => `<i style="width:${Math.min(100, Math.max(0, Number(n || 0) * 100))}%"></i>`).join('')}</div>`;
+// 흰 칸 하나. 제목은 없어도 된다.
+export const panel = (title, body, attrs = '') =>
+  `<section class="panel" ${attrs}>${title ? `<h2>${title}</h2>` : ''}${body}</section>`;
 export const icon = (key) =>
-  `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${
+  `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${
     {
       warning: 'M12 3 2 21h20L12 3zM12 10v4m0 3v.1',
       notice: 'M3 5h18v14H3zM7 10h10M7 14h6',
       push: 'M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4',
-      plan: 'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4',
+      plan: 'M5 6h14v14H5zM5 10.5h14M9 3.5v4M15 3.5v4',
+      now: 'M4 12h4l2.5-6 4 12 2.5-6h3',
+      games: 'M8 4h8a4 4 0 014 4v8a4 4 0 01-4 4H8a4 4 0 01-4-4V8a4 4 0 014-4zM9 9h.01M15 15h.01M12 12h.01',
+      shop: 'M5 8h14l-1 12H6zM9 8a3 3 0 016 0',
+      news: 'M6 15V10a6 6 0 0112 0v5l1.5 2h-15zM10 20h4',
+      stats: 'M5 20v-7M12 20V5M19 20v-11',
     }[key]
   }"/></svg>`;
 const covers = [
@@ -64,7 +72,8 @@ const covers = [
   'yut',
   'strategy_yut',
   'strategy_yut_edition',
+  'heavy_thirteen',
 ];
 export function cover(id) {
-  return `<img class="cover" alt="" src="../assets/${covers.includes(id) ? 'covers/' + id + (id.startsWith('strategy') ? '.png' : '.webp') : 'logo.svg'}">`;
+  return `<img class="cover" alt="" src="../assets/${covers.includes(id) ? 'covers/' + id + (id === 'strategy_yut_edition' ? '.png' : '.webp') : 'logo.svg'}">`;
 }

@@ -1,4 +1,4 @@
-import { esc, button, sw, table, num, icon, stamp } from './ui.js';
+import { esc, button, sw, table, num, icon, stamp, panel } from './ui.js';
 import { locales } from './config.js';
 import { missing, themes, season, today, day, md, validDate } from './model.js';
 
@@ -56,7 +56,7 @@ function result(x) {
 export function news(s, env) {
   const notice = s.route === 'news',
     n = s.edit.notice;
-  return `<h1>소식</h1><div class="channels">
+  return [`<h1>소식</h1><div class="channels">
     ${[
       ['news', 'notice', '앱 안 공지', '끌 때까지 앱을 켠 사람에게 보여요'],
       ['push', 'push', '휴대폰 알림', '등록된 휴대폰 전체에 한 번 보내요. 취소할 수 없어요'],
@@ -70,14 +70,14 @@ export function news(s, env) {
         ),
       )
       .join('')}</div>
-    <div class="split editor"><section>${editor(s, notice ? 'notice' : 'push')}
+    <section class="panel">${editor(s, notice ? 'notice' : 'push')}
     <div class="controls">${
       notice
         ? `<label>${sw('notice', '공지 보여 주기', n?.active)}공지 보여 주기</label><label>${sw('notice', '상점으로 버튼', n?.showStoreButton, 'switch', 'showStoreButton')}상점으로 버튼 <small>태블릿에만 보여요</small></label>`
         : `<label><input type="checkbox" id="agree" data-field="agree" ${s.agreed ? 'checked' : ''}>${env}에 등록된 휴대폰 전체에 바로 가는 걸 확인했어요</label>${button('push', '', '알림 보내기', 'id="send" class="primary" ' + (!s.agreed || missing(s.push).length ? 'disabled' : ''))}`
     }</div>
-    </section><aside id="message-preview">${messagePreview(s)}</aside></div>
-    <div class="split block history"><section id="history"><h2>보낸 알림</h2>${
+    </section>
+    <section class="panel" id="history"><h2>보낸 알림</h2>${
       s.history?.length
         ? table(
             ['제목', '보낸 때', 'FCM 수락'],
@@ -91,13 +91,13 @@ export function news(s, env) {
           ? '아직 보낸 알림이 없습니다.'
           : '기록을 불러오는 중입니다…'
     }</section>
-    <section id="automatic"><h2>앱이 스스로 보낸 알림</h2>${table(
+    <section class="panel" id="automatic"><h2>앱이 스스로 보낸 알림</h2>${table(
       ['언제', 'FCM 수락', '거절', '마지막'],
       Object.entries(eventNames).map(([id, name]) => {
         const v = s.automatic?.[id];
         return [name, num(v?.accepted), num(v?.rejected), stamp(v?.lastAttemptAt)];
       }),
-    )}</section></div>`;
+    )}</section>`, `<h2>받는 사람 화면</h2><div id="message-preview">${messagePreview(s)}</div>`];
 }
 
 export function timeline(s) {
@@ -147,16 +147,16 @@ export function plan(s) {
     entry = s.edit.themes?.[id],
     dates = season(id, entry),
     p = s.period ?? {};
-  return `<h1>일정</h1><div id="timeline">${timeline(s)}</div>
-  <div class="split plan"><section><h2>서버 점검</h2>
+  return [`<h1>일정</h1><section class="panel" id="timeline">${timeline(s)}</section>
+  <section class="panel"><h2>서버 점검</h2>
   <p>점검을 켜고 저장하면 즉시 새 방 만들기와 입장이 차단됩니다. 아래 시간은 안내용이며 자동으로 시작하거나 종료하지 않습니다.</p>
   ${
     s.edit.maintenance
       ? `<div class="fields">${input('period', 'date', '날짜', p.date)}${input('period', 'from', '시작', p.from, 'time')}${input('period', 'to', '끝', p.to, 'time')}</div>
-    <p class="warn">안내 창에 표시할 시간 · <b id="period-text">${esc(s.edit.maintenance.maintenancePeriod || '시간을 입력해 주세요')}</b></p>`
+    <p>안내 창에 표시할 시간 · <b id="period-text">${esc(s.edit.maintenance.maintenancePeriod || '시간을 입력해 주세요')}</b></p>`
       : ''
-  }${editor(s, 'maintenance')}</section>
-    <aside><h2>${themes[id]} 테마</h2><img class="season" src="../assets/seasonal-${id}.png" alt="${themes[id]} 로비">
+  }${editor(s, 'maintenance')}</section>`,
+    `<h2>${themes[id]} 테마</h2><img class="season" src="../assets/seasonal-${id}.png" alt="${themes[id]} 로비">
     <div class="controls">${sw(id, '올해만 날짜 바꾸기', entry ? !!entry.override : null, 'override')}<div>${Number(dates.year)}년만 날짜 바꾸기<br><small>끄면 매년 행사 앞뒤 3일이에요</small></div></div>
-    <div class="fields">${input('dates', 'startDate', '첫날', dates.startDate, 'date', !entry?.override)}${input('dates', 'endDate', '마지막 날', dates.endDate, 'date', !entry?.override)}</div></aside></div>`;
+    <div class="fields">${input('dates', 'startDate', '첫날', dates.startDate, 'date', !entry?.override)}${input('dates', 'endDate', '마지막 날', dates.endDate, 'date', !entry?.override)}</div>`];
 }

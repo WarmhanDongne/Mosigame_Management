@@ -1,4 +1,4 @@
-import { esc, button, segment, row, table, pct, num, duration, stamp, meter } from './ui.js';
+import { esc, button, segment, table, pct, num, duration, stamp, meter } from './ui.js';
 import { nameOf } from './model.js';
 const gameNames = { final_call: '파이널콜', liars_poker: '라이어스', russian_roulette: '러시안 룰렛' };
 const count = (value) =>
@@ -16,11 +16,11 @@ export function week(s) {
   const report = s.metrics[7],
     summary = report?.data?.current?.summary;
   if (!summary)
-    return esc(
+    return '<p>' + esc(
       report?.error ||
         report?.data?.warnings?.[0] ||
         (report?.data ? '수집된 데이터가 없습니다.' : '통계를 불러오는 중입니다…'),
-    );
+    ) + '</p>';
   return [
     ['activeUsers', '활성 사용자', '명'],
     ['gameStarts', '시작한 게임', '판'],
@@ -28,10 +28,7 @@ export function week(s) {
     ['abandonRate', '중도 종료율'],
   ]
     .map(([key, label, unit]) =>
-      row(
-        label,
-        `<strong>${unit ? num(summary[key], unit) : pct(summary[key])}</strong><small>${change(summary[key], report.data.previous?.summary?.[key], !unit)}</small>`,
-      ),
+      `<div>${label}<strong>${unit ? num(summary[key], unit) : pct(summary[key])}</strong><small>${change(summary[key], report.data.previous?.summary?.[key], !unit)}</small></div>`,
     )
     .join('');
 }
@@ -50,13 +47,13 @@ export function stats(s) {
   if (!c)
     return (
       top +
-      '<p>' +
+      '<section class="panel"><p>' +
       esc(
         report?.error ||
           d?.warnings?.[0] ||
           (d ? '수집된 데이터가 없습니다.' : '통계를 불러오는 중입니다…'),
       ) +
-      '</p>'
+      '</p></section>'
     );
   const { summary: u, rooms: r, games, distributions } = c;
   const entries = Object.entries(games);
@@ -75,7 +72,7 @@ export function stats(s) {
   const comparison = (key) => change(u[key], d.previous?.summary?.[key]);
   return (
     top +
-    `${d.status === 'empty' ? '<p>선택한 기간에 수집된 데이터가 없습니다.</p>' : ''}
+    `${d.status === 'empty' ? '<p class="lead">선택한 기간에 수집된 데이터가 없습니다.</p>' : ''}
   <section class="summary">${[
     ['통계에 동의한 활성 사용자', 'activeUsers'],
     ['앱을 켠 횟수', 'sessions'],
@@ -86,7 +83,7 @@ export function stats(s) {
         `<div>${label}<b>${key === 'averageSessionDuration' ? duration(u[key]) : num(u[key])}</b>이전 ${s.days}일 대비 ${comparison(key)}</div>`,
     )
     .join('')}</section>
-  <section class="block"><h2>방을 만들고 다시 하기까지</h2><div class="stages">${stages.map(([label, n, ratio, hint]) => `<div>${label}<strong>${num(n)}</strong>${ratio == null ? '' : meter([ratio])}<small>${hint}${ratio == null ? '' : ' · ' + pct(ratio)}</small></div>`).join('')}</div>
+  <section class="panel"><h2>방을 만들고 다시 하기까지</h2><div class="stages">${stages.map(([label, n, ratio, hint]) => `<div>${label}<strong>${num(n)}</strong>${ratio == null ? '' : meter([ratio])}<small>${hint}${ratio == null ? '' : ' · ' + pct(ratio)}</small></div>`).join('')}</div>
   ${
     r.failures?.length
       ? `<details><summary>방 생성·입장 실패 사유</summary>${table(
@@ -95,7 +92,7 @@ export function stats(s) {
         )}</details>`
       : ''
   }</section>
-  <section class="block"><h2>게임별 비교</h2>${table(
+  <section class="panel"><h2>게임별 비교</h2>${table(
     [
       '게임',
       '시작',
@@ -123,7 +120,7 @@ export function stats(s) {
       pct(g.replaySuccessRate),
     ]),
   )}</section>
-  <div class="split block"><section><h2>튜토리얼과 룰북</h2>${table(
+  <div class="two"><section class="panel"><h2>튜토리얼과 룰북</h2>${table(
     ['게임', '자동 실행 완료', '다시 보기 완료', '건너뛰기', '룰북', '휴대폰 비중'],
     entries.map(([id, g]) => [
       title(id),
@@ -144,7 +141,7 @@ export function stats(s) {
       num(t.skipped),
     ]),
   )}</details></section>
-  <section><h2>기기와 입장 방법</h2>${[
+  <section class="panel"><h2>기기와 입장 방법</h2>${[
     distributions.deviceCategory,
     distributions.operatingSystem,
     distributions.appVersion.map((x) => ({ ...x, label: '앱 ' + x.label })),
@@ -172,6 +169,6 @@ export function stats(s) {
       ),
     )
     .join('')}</details></section></div>
-  <p class="muted">조회 ${stamp(d.fetchedAt)} · ${esc(d.warnings?.join(' '))}</p>`
+  <p class="lead">조회 ${stamp(d.fetchedAt)} · ${esc(d.warnings?.join(' '))}</p>`
   );
 }

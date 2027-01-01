@@ -19,6 +19,8 @@ Mosigame_Management/
 배포 워크플로는 `site/`만 Pages 아티팩트로 올리며, 루트 HTML은 `html/`의 실제 페이지로
 이동합니다. 기존 공개 URL은 리다이렉트로 계속 사용할 수 있습니다.
 
+화면은 왼쪽 메뉴, 가운데 내용, 오른쪽 사용자 화면 미리보기로 나뉩니다. 각 메뉴 함수는 `[가운데, 오른쪽]` HTML을 돌려주고 `views.js`의 `view`가 합칩니다. 좁은 화면에서는 미리보기가 내용 아래로, 휴대폰에서는 메뉴가 화면 아래로 내려갑니다.
+
 운영 화면은 `html/index.html`에서 시작합니다. `html/now-preview.html`은 실제 Firebase 연결이 없는 미리보기입니다. `node --test tests/*.test.mjs`로 저장 데이터 검사를 실행할 수 있습니다.
 
 ## 제공 범위

@@ -1,4 +1,4 @@
-import { esc, button, sw, cover, segment, table } from './ui.js';
+import { esc, button, sw, cover, segment, table, panel } from './ui.js';
 import { flags, isFree, nameOf } from './model.js';
 
 // 앱의 storeCharacters와 같은 목록·순서다. 서버에 캐릭터 상품 문서가 생기면 조회로 바꾼다.
@@ -42,13 +42,15 @@ export function shop(s) {
       ['characters', '캐릭터'],
     ],
     s.shopKind,
-  )}<span>${isGame ? '게임은 태블릿과 휴대폰 상점에서 팔아요' : '캐릭터는 휴대폰 상점에서만 팔아요'}</span></div>`;
-  if (!goods) return head + '<p>목록을 불러오는 중입니다…</p>';
+  )}</div><p class="lead">${isGame ? '게임은 태블릿과 휴대폰 상점에서 팔아요' : '캐릭터는 휴대폰 상점에서만 팔아요'}</p>`;
+  if (!goods) return [head + panel('', '<p>목록을 불러오는 중입니다…</p>'), ''];
   const shown = goods.filter((x) => x.shown),
     hidden = goods.filter((x) => !x.shown);
   const active = goods.find((x) => x.id === s.shopPick[s.shopKind]) || shown[0] || goods[0];
   const group = (title, list, empty, note = '') =>
-    `<div class="shop-group"><h2>${title} ${list.length}</h2><small>${note}</small></div>${
+    panel(
+      `${title} ${list.length}`,
+      `${note ? `<small>${note}</small>` : ''}${
       list.length
         ? table(
             isGame ? ['상품', '가격', '진열'] : ['상품', '가격'],
@@ -66,17 +68,17 @@ export function shop(s) {
             ]),
           )
         : `<p>${empty}</p>`
-    }`;
+    }`, 'data-list');
   const lists = isGame
     ? group('진열 중', shown, '진열한 게임이 없어요. 아래에서 진열을 켜 주세요.', '위에 있는 게임이 상점에서 먼저 보여요') +
       group('진열 안 함', hidden, '모든 게임을 진열하고 있어요.')
     : group('앱에 들어 있는 캐릭터', characters, '');
-  return `${head}<div class="split games shop ${s.shopKind}"><section>${lists}
-    <p class="shop-note">${
+  return [`${head}<div class="shop ${s.shopKind}">${lists}</div>
+    <p class="lead">${
       isGame
         ? "가격이 '미정'인 게임은 상점에 '준비 중'으로 보이고 살 수 없어요. 가격과 순서는 아직 여기서 바꿀 수 없어요."
         : '캐릭터 목록은 앱에 들어 있어서 아직 여기서 바꿀 수 없어요. 가격을 정하기 전에는 \'준비 중\'으로 보여요.'
-    }</p></section>${storefront(isGame, shown, active)}</div>`;
+    }</p>`, `<div class="${s.shopKind}">${storefront(isGame, shown, active)}</div>`];
 }
 // 앱 상점의 둥근 진열대와 같은 계산이다.
 function wall(shown, at, span, size, radius, depth) {
@@ -100,7 +102,7 @@ function storefront(isGame, shown, active) {
   const tablet = isGame
     ? `<div class="tablet" role="img" ${label}><div>${wall(shown, at, 2, 23.4, 83, 134)}<b class="shop-title">상점</b>${now ? `<div class="shop-buy"><span>${name}<b>${price}</b></span>${buy}</div>` : ''}</div></div>`
     : '';
-  return `<aside class="storefront"><h2>사용자가 보는 상점</h2><p>${
+  return `<section class="storefront"><h2>사용자가 보는 상점</h2><p>${
     now ? '목록에서 상품을 누르면 여기서 볼 수 있어요.' : active ? esc(active.name) + ': 진열하지 않아 상점에 보이지 않아요.' : '상품이 없어요.'
   }</p>${tablet}
     <div class="phone" role="img" ${label}><div><b class="shop-title">상점</b><div class="shop-tabs"><span class="${isGame ? '' : 'on'}">캐릭터</span><span class="${isGame ? 'on' : ''}">게임</span></div>
@@ -108,5 +110,5 @@ function storefront(isGame, shown, active) {
     <div class="thumbs">${shown
       .slice(0, 8)
       .map((x) => `<span class="${x === now ? 'on' : ''}">${x.art}</span>`)
-      .join('')}</div>${now ? `<div class="shop-buy"><b>${price}</b>${buy}</div>` : ''}</div></div></aside>`;
+      .join('')}</div>${now ? `<div class="shop-buy"><b>${price}</b>${buy}</div>` : ''}</div></div></section>`;
 }

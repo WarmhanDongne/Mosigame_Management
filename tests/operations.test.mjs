@@ -79,13 +79,13 @@ test('상점은 진열한 게임을 앱과 같은 순서로 보이고 진열 변
     { id: 'holdem', order: 0 },
   ]);
   s.edit.games = structuredClone(s.base.games);
-  const html = shop(s);
+  const html = shop(s).join('');
   assert.match(html, /진열 중 2[\s\S]*data-key="eleven"[\s\S]*data-key="mafia"[\s\S]*진열 안 함 1[\s\S]*data-key="holdem"/);
   assert.match(html, /&lt;b&gt;/);
   s.edit.games.find(g => g.id === 'mafia').storeVisible = false;
   assert.deepEqual(changes(s), [{ key: 'games', label: 'mafia 상점 진열', value: '끄기' }]);
   assert.equal(command(s, 'games')[0], 'updateOperationsGameVisibility');
-  assert.match(shop({ ...s, shopPick: { games: 'mafia' } }), /진열하지 않아/);
-  assert.match(shop({ ...s, edit: {} }), /불러오는 중/);
-  assert.doesNotMatch(shop({ ...s, shopKind: 'characters' }), /role="switch"/);
+  assert.match(shop({ ...s, shopPick: { games: 'mafia' } }).join(''), /진열하지 않아/);
+  assert.match(shop({ ...s, edit: {} }).join(''), /불러오는 중/);
+  assert.doesNotMatch(shop({ ...s, shopKind: 'characters' }).join(''), /role="switch"/);
 });
